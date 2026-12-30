@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Approval_Date__c</fullName>
+    <description>Date the customer communicated the decision.</description>
+    <label>Customer Approval Date</label>
+    <type>Date</type>
+</CustomField>

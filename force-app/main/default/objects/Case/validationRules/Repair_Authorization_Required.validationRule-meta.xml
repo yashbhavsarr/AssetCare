@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Repair_Authorization_Required</fullName>
+    <active>true</active>
+    <description>Require confirmed coverage or approval before advancing a repair.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    AND(
+        OR(ISPICKVAL(Status, "Ready for Assignment"), ISPICKVAL(Status, "Assigned"),
+           ISPICKVAL(Status, "In Repair"), ISPICKVAL(Status, "Closed")),
+        NOT(OR(
+            AND(ISPICKVAL(Warranty_Eligibility__c, "Covered"),
+                ISPICKVAL(Customer_Approval_Status__c, "Not Required")),
+            AND(ISPICKVAL(Warranty_Eligibility__c, "Not Covered"),
+                ISPICKVAL(Customer_Approval_Status__c, "Approved"))
+        ))
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage>Use Manage Repair Authorization before assignment, repair or closure.</errorMessage>
+</ValidationRule>

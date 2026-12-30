@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lock_Repair_Authorization</fullName>
+    <active>true</active>
+    <description>Protect submitted estimates and final decisions, including the assessment inputs.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    NOT(ISNEW()),
+    NOT(ISPICKVAL(PRIORVALUE(Customer_Approval_Status__c), "Not Requested")),
+    NOT(ISBLANK(TEXT(PRIORVALUE(Customer_Approval_Status__c)))),
+    OR(
+        ISCHANGED(Repair_Estimate__c), ISCHANGED(AssetId), ISCHANGED(AccountId),
+        ISCHANGED(ContactId), ISCHANGED(Reported_On__c), ISCHANGED(Fault_Category__c),
+        ISCHANGED(Warranty_Eligibility__c), ISCHANGED(Warranty_Reason__c), ISCHANGED(RecordTypeId),
+        AND(
+            NOT(ISPICKVAL(PRIORVALUE(Customer_Approval_Status__c), "Pending")),
+            OR(ISCHANGED(Customer_Approval_Status__c), ISCHANGED(Customer_Approval_Date__c),
+               ISCHANGED(Approval_Method__c), ISCHANGED(Approval_Notes__c))
+        ),
+        AND(ISPICKVAL(PRIORVALUE(Customer_Approval_Status__c), "Pending"),
+            ISPICKVAL(Customer_Approval_Status__c, "Not Requested"))
+    )
+)</errorConditionFormula>
+    <errorMessage>Submitted estimates and warranty inputs are locked. Final decisions and evidence cannot be revised.</errorMessage>
+</ValidationRule>

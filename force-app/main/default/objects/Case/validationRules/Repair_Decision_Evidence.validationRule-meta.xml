@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Repair_Decision_Evidence</fullName>
+    <active>true</active>
+    <description>Require complete evidence for a recorded customer decision.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    AND(
+        OR(ISPICKVAL(Customer_Approval_Status__c, "Approved"),
+           ISPICKVAL(Customer_Approval_Status__c, "Declined")),
+        OR(ISBLANK(Customer_Approval_Date__c),
+           ISBLANK(TEXT(Approval_Method__c)),
+           ISBLANK(TRIM(Approval_Notes__c)))
+    )
+)</errorConditionFormula>
+    <errorMessage>Enter the customer decision date, method and confirmation notes.</errorMessage>
+</ValidationRule>

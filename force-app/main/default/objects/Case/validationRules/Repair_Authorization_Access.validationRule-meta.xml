@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Repair_Authorization_Access</fullName>
+    <active>true</active>
+    <description>Restrict authorization changes to authorized service users.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    NOT($Permission.Manage_Repair_Authorization),
+    OR(
+        AND(ISNEW(), OR(
+            NOT(ISPICKVAL(Customer_Approval_Status__c, "Not Requested")),
+            NOT(ISBLANK(Repair_Estimate__c)), NOT(ISBLANK(Customer_Approval_Date__c)),
+            NOT(ISBLANK(TEXT(Approval_Method__c))), NOT(ISBLANK(Approval_Notes__c))
+        )),
+        AND(NOT(ISNEW()), OR(
+            ISCHANGED(Customer_Approval_Status__c), ISCHANGED(Repair_Estimate__c),
+            ISCHANGED(Customer_Approval_Date__c), ISCHANGED(Approval_Method__c),
+            ISCHANGED(Approval_Notes__c)
+        ))
+    )
+)</errorConditionFormula>
+    <errorMessage>Ask an administrator for the AssetCare Repair Authorization permission set.</errorMessage>
+</ValidationRule>

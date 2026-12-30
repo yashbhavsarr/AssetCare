@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Repair_Estimate__c</fullName>
+    <description>Estimated repair cost in the Case currency.</description>
+    <label>Repair Estimate</label>
+    <precision>12</precision>
+    <scale>2</scale>
+    <type>Currency</type>
+</CustomField>

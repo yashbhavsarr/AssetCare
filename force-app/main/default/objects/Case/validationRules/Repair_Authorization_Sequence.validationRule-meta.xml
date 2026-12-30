@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Repair_Authorization_Sequence</fullName>
+    <active>true</active>
+    <description>Keep the approval state consistent with the warranty and repair stage.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    OR(
+        AND(ISPICKVAL(Customer_Approval_Status__c, "Not Required"),
+            NOT(ISPICKVAL(Warranty_Eligibility__c, "Covered"))),
+        AND(OR(ISPICKVAL(Customer_Approval_Status__c, "Pending"),
+               ISPICKVAL(Customer_Approval_Status__c, "Approved"),
+               ISPICKVAL(Customer_Approval_Status__c, "Declined")),
+            NOT(ISPICKVAL(Warranty_Eligibility__c, "Not Covered"))),
+        ISPICKVAL(Status, "Awaiting Customer Approval") &lt;&gt;
+            ISPICKVAL(Customer_Approval_Status__c, "Pending"),
+        AND(ISPICKVAL(Customer_Approval_Status__c, "Declined"), NOT(ISPICKVAL(Status, "Cancelled"))),
+        AND(OR(ISNEW(), ISCHANGED(Customer_Approval_Status__c)),
+            OR(ISPICKVAL(Customer_Approval_Status__c, "Approved"), ISPICKVAL(Customer_Approval_Status__c, "Declined")),
+            OR(ISNEW(), NOT(ISPICKVAL(PRIORVALUE(Customer_Approval_Status__c), "Pending"))))
+    )
+)</errorConditionFormula>
+    <errorMessage>Submit the estimate before recording a decision. Match authorization to the warranty and Case status.</errorMessage>
+</ValidationRule>
