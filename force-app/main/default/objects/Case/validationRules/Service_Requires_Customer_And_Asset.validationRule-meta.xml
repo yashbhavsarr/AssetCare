@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Service_Requires_Customer_And_Asset</fullName>
+    <active>true</active>
+    <description>Require the customer, contact and equipment unit.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    OR(ISBLANK(AccountId), ISBLANK(ContactId), ISBLANK(AssetId))
+)</errorConditionFormula>
+    <errorMessage>Select an account, contact and asset for this equipment service case.</errorMessage>
+</ValidationRule>

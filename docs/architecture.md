@@ -41,6 +41,18 @@ The LWC checks blanks and duplicate trimmed uppercase serials across all lines. 
 
 AssetCare Delivery grants access to the controller and preview DTO. The standard Opportunity Layout supplies the action. Custom Dynamic Actions pages need their own action placement.
 
+## Phase 2.4 · Post-delivery follow-up
+
+The active Opportunity_Post_Delivery_Follow_Up Flow runs after an Opportunity transitions to Delivered. It creates a task for the owner due three days after the transition. The ABC Textiles demo has three registered units and a completed follow-up task.
+
+## Phase 3.1 · Case intake
+
+Equipment_Service uses the AssetCare Service support process. Its statuses are New, Under Review, Awaiting Customer Approval, Ready for Assignment, Assigned, In Repair, Closed and Cancelled. The last two are closed statuses. Working and Escalated remain available outside this process.
+
+Four rules use RecordType.DeveloperName to scope required customer and equipment links, account matching and the report date. The dedicated layout groups customer and Asset details, complaint details, warranty assessment and system information. System Administrator has this record type as its default. AssetCare already includes Assets and Cases in navigation. Warranty assessment, approval and technician assignment are later phases.
+
+The administrator profile sets both warranty fields to read-only, as does the layout. Its existing Edit Read Only Fields permission overrides those restrictions for administrators. The UI API reports both fields as editable for that profile. Keep service operators free of that override when assigning access.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

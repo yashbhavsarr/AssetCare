@@ -17,7 +17,7 @@ The business model is final. Custom API names and types are proposed for impleme
 
 ## Standard object extensions
 
-Phases 1.2 and 2.1 deployed the Product2, Opportunity and Asset extensions below. Case extensions remain proposed.
+Phases 1.2, 2.1 and 3.1 deployed the catalogue, delivery, Asset and Case intake fields. Later service extensions remain proposed.
 
 | Object | API names and types | Constraints |
 | --- | --- | --- |
@@ -25,9 +25,13 @@ Phases 1.2 and 2.1 deployed the Product2, Opportunity and Asset extensions below
 | Opportunity | Delivery_Status__c (restricted Picklist, Pending by default or Delivered), Delivery_Date__c (Date) | Delivered requires Closed Won and a delivery date. The default applies to new records. Existing records can have blank status. DeliveryInstallationStatus__c is separate. |
 | Asset | Sales_Opportunity__c (Lookup → Opportunity), Sales_Line__c (Lookup → OpportunityLineItem), Serial_Key__c (Text 80, unique, case-insensitive) | The service links the originating sale and line. The trigger derives the key from trimmed, uppercase SerialNumber on every insert and update. All Assets require a serial. |
 | Asset | Warranty_Start_Date__c, Warranty_End_Date__c (Date), Warranty_Status__c (Formula, Text) | Expiry must follow start when both dates exist. Missing either date yields Not Registered. Before start the status is Not Started. From start through the day before expiry it is Active. On and after expiry it is Expired. |
-| Case | Technician__c (Lookup → Technician__c), Coverage__c (Picklist, Pending, Covered, Out of Warranty), Verified_On__c (Date), Coverage_Reason__c (Text 255) | Record verification before assignment. Require an active technician for repair. |
+| Case | Reported_On__c (Date, defaults to TODAY()), Fault_Category__c (restricted Picklist, Unknown, Manufacturing Defect, Accidental Damage, Misuse, Normal Wear) | Equipment Service requires a report date on or before today. Fault Category defaults to Unknown. |
+| Case | Warranty_Eligibility__c (restricted Picklist, Pending Review, Covered, Not Covered), Warranty_Reason__c (Text 255) | Pending Review is the default. The layout displays both fields as read-only. |
+| Case | Technician__c (proposed Lookup → Technician__c), Verified_On__c (proposed Date) | Record verification before assignment. Require an active technician for repair. |
 | Case | Estimate__c (Currency 16,2), Estimate_Approved__c (Checkbox), Approved_On__c (Date), Approval_Reference__c (Text 255) | Require a positive estimate and recorded customer approval before uncovered work. Reset approval on estimate changes. |
 | Case | Repair_Outcome__c (Long Text Area), No_Parts_Used__c (Checkbox) | Require outcome and either posted usage or explicit no-parts confirmation at closure. |
+
+The Equipment_Service record type uses the AssetCare Service support process. AccountId, ContactId and AssetId are required. Both the Contact and Asset must belong to the selected Account. New is the default status. Closed and Cancelled end the Case.
 
 ## Proposed custom objects
 

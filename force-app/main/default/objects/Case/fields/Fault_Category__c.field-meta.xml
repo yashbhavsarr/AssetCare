@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fault_Category__c</fullName>
+    <description>Reported cause of the equipment fault.</description>
+    <label>Fault Category</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Unknown</fullName>
+                <default>true</default>
+                <label>Unknown</label>
+            </value>
+            <value>
+                <fullName>Manufacturing Defect</fullName>
+                <default>false</default>
+                <label>Manufacturing Defect</label>
+            </value>
+            <value>
+                <fullName>Accidental Damage</fullName>
+                <default>false</default>
+                <label>Accidental Damage</label>
+            </value>
+            <value>
+                <fullName>Misuse</fullName>
+                <default>false</default>
+                <label>Misuse</label>
+            </value>
+            <value>
+                <fullName>Normal Wear</fullName>
+                <default>false</default>
+                <label>Normal Wear</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

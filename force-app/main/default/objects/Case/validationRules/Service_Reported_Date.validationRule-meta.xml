@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Service_Reported_Date</fullName>
+    <active>true</active>
+    <description>Require a report date on or before today.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    OR(ISBLANK(Reported_On__c), Reported_On__c &gt; TODAY())
+)</errorConditionFormula>
+    <errorDisplayField>Reported_On__c</errorDisplayField>
+    <errorMessage>Enter the date the fault was reported. It must be today or earlier.</errorMessage>
+</ValidationRule>

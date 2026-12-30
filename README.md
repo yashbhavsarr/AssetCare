@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 2.3 adds the Confirm Delivery screen action to the catalogue, sales and Asset model. Service workflows are planned.
+**Status** · AssetCareDev uses single-currency USD. Phase 3.1 adds Equipment Service Cases to the catalogue, sales and delivery workflow. Warranty assessment and repair automation are planned.
 
 ## Product catalogue
 
@@ -27,7 +27,7 @@ sf apex run --file scripts/apex/seedSales.apex --target-org AssetCareDev
 sf apex run --file scripts/apex/verifySales.apex --target-org AssetCareDev
 ```
 
-Open AssetCare → Opportunities → ABC Textiles - Equipment Purchase → Related → Products. Check the Standard Price Book, two AC-100 units and one IP-200 unit, totaling USD 215,000. The sale starts open. Only equipment in positive whole units can be added. Closed Won requires products and creates no Assets.
+Open AssetCare → Opportunities → ABC Textiles - Equipment Purchase → Related → Products. Check the Standard Price Book, two AC-100 units and one IP-200 unit, totaling USD 215,000. The demo is now Closed Won and Delivered. The sales seed stops on closed sales. Use a separate open sale for further delivery tests.
 
 ## Delivery and Asset data
 
@@ -39,7 +39,9 @@ For authorized operators, assign **AssetCare Delivery** in Setup → Permission 
 
 In desktop Lightning Experience, open an Opportunity and select **Confirm Delivery** from the action menu. The action requires the Opportunity Layout. If a custom record page uses Dynamic Actions, add Confirm Delivery to its highlights panel. The Salesforce mobile app does not support this LWC action.
 
-On ABC Textiles - Equipment Purchase, verify Prospecting, Pending and three units. The action should explain that Closed Won is required. Cancel to preserve the demo. For a separate Closed Won test sale, check the date and enter a serial for each unit. Try a blank and a duplicate with different casing and spaces. Correct the errors before confirming a real delivery. Confirmation registers all units and locks the delivered sale. V1 allows up to 200 units.
+Phase 2.4 is complete. ABC Textiles received three units on 30 December 2026. The post-delivery Flow creates a customer follow-up task for the Opportunity owner when the sale transitions to Delivered. The demo task is complete. Check the three registered units under **Assets**. Confirm Delivery on the demo should show the existing delivery and block a repeat.
+
+For a separate Closed Won sale, enter one serial per unit. Confirmation registers all units and locks the delivered sale. V1 allows up to 200 units.
 
 Apex callers use `AssetDeliveryService.confirm(request)` with an `AssetDeliveryRequest` containing `opportunityId`, `deliveryDate` and `lines`. Each `AssetDeliveryLine` contains `lineId` and `serialNumbers`. The result includes the sale ID, date and created Asset IDs.
 
@@ -47,6 +49,12 @@ Apex callers use `AssetDeliveryService.confirm(request)` with an `AssetDeliveryR
 sf apex run test --tests AssetDeliveryServiceTest --tests AssetDeliveryGuardTest --tests AssetDeliveryControllerTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
 npm run test:unit -- --runInBand
 ```
+
+## Equipment Service Cases
+
+In AssetCare, open **Cases → New**. System Administrators use the Equipment Service record type by default. Select the customer, its contact and one of its Assets. Reported On defaults to today and cannot be in the future. Fault Category defaults to Unknown. Warranty Eligibility starts at Pending Review and both warranty fields are read-only on the layout.
+
+To check the layout without saving, use ABC Textiles Pvt. Ltd., Riya Mehta and AC-100-0001, then cancel. The System Administrator profile has Edit Read Only Fields, so the warranty fields can appear editable for administrators. No demo Case is required.
 
 ## Business workflow
 
