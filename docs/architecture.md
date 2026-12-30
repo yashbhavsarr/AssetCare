@@ -61,6 +61,16 @@ The ordered decision checks missing information first, then dates, excluded faul
 
 Phase 3.1 validation still requires an Asset and reported date for Equipment Service. Missing warranty dates on an otherwise valid Case can save as Pending Review.
 
+## Phase 3.3A · Guided complaint registration
+
+The Asset record action Register Complaint passes the current ID to the Register_Equipment_Complaint Screen Flow through the Text input recordId. The Flow uses API version 68.0 and explicit UserMode. The Asset layout retains its original actions.
+
+The Flow checks Registered status, a customer account and an Equipment product. It checks for an accessible contact before showing the form. The Contact record choice set filters by Asset.AccountId and stores Contact.Id. The Flow finds the active Equipment_Service Case record type by developer name. Priority and Origin use live Case picklists. Fault Category uses the five Equipment Service values, with Unknown selected by default.
+
+The Flow creates one New Case and reads it back for the confirmation. The existing before-save Flow supplies warranty eligibility and reason. Read, create and confirmation failures have separate paths. A readback failure warns that the Case was saved to prevent repeat submissions.
+
+Service operators need Run Flows and access to this Flow when restricted. They need the Asset action and Equipment Service record type, record visibility and field read access for Asset, Product2, Account and Contact, and Case create and read access. Grant write access to the intake fields and read access to Case Number and Warranty Eligibility. The action does not require delivery confirmation privileges.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

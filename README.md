@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 3.2 adds automatic warranty assessment for Equipment Service Cases. Approval and repair automation are planned.
+**Status** · AssetCareDev uses single-currency USD. Phase 3.3A adds guided complaint registration from an Asset. Approval and repair automation are planned.
 
 ## Product catalogue
 
@@ -55,6 +55,14 @@ npm run test:unit -- --runInBand
 In AssetCare, open **Cases → New**. System Administrators use the Equipment Service record type by default. Select the customer, its contact and one of its Assets. Reported On defaults to today and cannot be in the future. Fault Category defaults to Unknown. Warranty Eligibility starts at Pending Review and both warranty fields are read-only on the layout.
 
 To check the layout without saving, use ABC Textiles Pvt. Ltd., Riya Mehta and AC-100-0001, then cancel. The System Administrator profile has Edit Read Only Fields, so the warranty fields can appear editable for administrators. No demo Case is required.
+
+## Register a complaint
+
+Use **AssetCare → Assets → AC-100-0001 → Register Complaint** in the action menu. The Flow shows Air Compressor AC-100, ABC Textiles Pvt. Ltd., the serial and warranty details. Choose Riya Mehta from the customer contacts. Enter a subject and description, select a priority and origin, and review the defaults of today and Unknown. The Flow rejects future report dates.
+
+For a test without permanent records, use **Setup → Flows → Register Equipment Complaint → Debug**. Enable rollback and supply the Asset ID from the record URL as `recordId`. Enter **Compressor will not start** and **Unit fails to start after installation**, choose Medium, Phone and Manufacturing Defect, and set Reported On to 30 December 2026. Select **Register Complaint**. Check the Case number, customer, Asset and Covered result, then finish the interview. A normal action submission saves a real Case.
+
+Service users need Run Flows, access to this Flow if restricted, the Equipment Service record type, and the Asset layout or a record page with the action. Grant read access to the Asset, Product, Account and Contact records and fields used by the Flow. Grant Case create and read access, writable intake fields and read access to Case Number and Warranty Eligibility. See [security boundaries](docs/architecture.md).
 
 ## Verify warranty eligibility
 
