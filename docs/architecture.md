@@ -87,6 +87,14 @@ The two demo Cases were backfilled at 2026-12-30 21:38:37 UTC using the current 
 
 Technician__c uses private sharing and a unique, case-insensitive external code. System Administrators can create, read and edit directory records. The Case lookup preserves the existing owner and restricts deletion of referenced technicians. Case history tracks the lookup and assignment time. Assignment logic will use the equipment family, availability and capacity in a later phase.
 
+## Phase 4.2 · Technician assignment
+
+TechnicianAssignmentService checks Assign_AssetCare_Technician, Case and status edit rights, and record edit access. User-mode queries enforce sharing and field access for the Case, equipment and technicians. The AssetCare Technician Assignment permission set grants the service, custom permission, technician read access and required custom field reads. Existing Case and equipment access is required.
+
+The private without-sharing workload query counts all non-closed Cases for visible candidates. It returns counts without exposing hidden Case records. Recommendations compare workload divided by capacity, breaking ties by ascending technician code. Confirmation locks the Case first, then the technician, and checks authorization, availability, specialization and capacity again.
+
+A single system-mode update writes the two managed assignment fields and the authorized status change. The guard accepts only the exact service write and blocks direct changes, reassignment, unassignment and unassigned progression to Assigned or In Repair. Owner and SLA timestamps are preserved. Existing repair validation rules still apply.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

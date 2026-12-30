@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 4.1 adds the technician directory and Case assignment fields.
+**Status** · AssetCareDev uses single-currency USD. Phase 4.2 adds Apex technician assignment.
 
 ## Product catalogue
 
@@ -80,7 +80,13 @@ Check **Details → Assignment SLA** on Cases 00001053 and 00001054. The demo ba
 
 Open **AssetCare → Technicians → All** to view five fictional records. To restore the sample values on develop, run `./scripts/seedTechnicians.ps1` from the repository root. It upserts by technician code in AssetCareDev and resets the sample availability and capacities.
 
-AC-100, IP-200 and PG-500 use Air Compressors, Industrial Pumps and Power Generators respectively. The Equipment Service layout includes Technician Assignment. Assignment and timestamp automation are planned.
+AC-100, IP-200 and PG-500 use Air Compressors, Industrial Pumps and Power Generators respectively. The Equipment Service layout includes Technician Assignment.
+
+Assign **AssetCare Technician Assignment** to authorized operators. They also need Case record and status edit access, visibility of the technicians, and read access to the Asset and product family. Apex callers use `TechnicianAssignmentService.eligible(caseId)`, `recommend(caseId)` and `confirm(caseId, technicianId)`. A recommendation returns null when no candidate qualifies. Confirmation records the technician and time and moves the Case to Assigned. V1 excludes reassignment and unassignment.
+
+```powershell
+sf apex run test --tests TechnicianAssignmentServiceTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
+```
 
 ## Business workflow
 

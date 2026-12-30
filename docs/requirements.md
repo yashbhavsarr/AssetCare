@@ -7,7 +7,7 @@
 | Registration staff | Activate one warranty period on the Asset. Coverage includes the start date and excludes the expiry date. Renewals are excluded. |
 | Service agent | Use Register Complaint on a registered equipment Asset. Select a contact from its customer account and enter the complaint, origin, priority, fault and report date. The date cannot be in the future. The new Equipment Service Case shows the coverage decision. Uncovered repairs require customer estimate approval before work or parts consumption. |
 | Service agent | Authorize covered repairs or record a positive estimate and the customer's dated decision, method and evidence for uncovered repairs. Investigate pending coverage first. |
-| Coordinator | Assign an active Technician__c record to the verified Case. The daily SLA check flags overdue assignments once for the Case owner. |
+| Coordinator | Assign an active, available technician with matching specialization and spare capacity to an authorized Case ready for assignment. The daily SLA check flags overdue assignments once for the Case owner. |
 | Technician and service staff | The technician supplies diagnosis, work performed and parts used. Licensed staff record these details on the Case and its usage entries. |
 | Service agent | Close completed repairs only after recording the outcome and parts usage or confirming no parts were needed. |
 | Service manager | Report on case volume, coverage, resolution time and consumption by product and period. |
