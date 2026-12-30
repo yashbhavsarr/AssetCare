@@ -10,8 +10,8 @@ The business model is final. Custom API names and types are proposed for impleme
 | Account, Contact | Account.Name, Contact.LastName (Text), Contact.AccountId (Lookup → Account) | Customer and contact. |
 | Product2 | Name, ProductCode (Text), IsActive (Checkbox) | Shared equipment and spare parts catalogue. |
 | Pricebook2, PricebookEntry | Pricebook2.Name (Text), PricebookEntry.Pricebook2Id, Product2Id (references), UnitPrice (Currency), IsActive (Checkbox) | Price each product in a price book. |
-| Opportunity | Name (Text), AccountId, Pricebook2Id (references), StageName (Picklist), IsWon (Checkbox), CloseDate (Date) | Sale and commercial close. |
-| OpportunityLineItem | OpportunityId, PricebookEntryId, Product2Id (references), Quantity (Number, scale 2), UnitPrice (Currency) | Sold line. Equipment quantities must be positive whole units. |
+| Opportunity | Name (Text), AccountId, Pricebook2Id (references), StageName (Picklist), IsWon, HasOpportunityLineItem (Checkboxes), CloseDate (Date) | A won sale requires at least one product. |
+| OpportunityLineItem | OpportunityId, PricebookEntryId, Product2Id (references), Quantity (Number, scale 2), UnitPrice (Currency) | Only products classified as Equipment in positive whole units. Prices use USD. |
 | Asset | Name, SerialNumber (Text, serial length 80), AccountId, ContactId, Product2Id (references), Quantity (Number), Status (Picklist) | One registered unit with Quantity = 1. Match the sale account and line product. |
 | Case | AccountId, ContactId, AssetId (references), OwnerId (User or queue), Subject (Text), Description (Long Text), Status (Picklist), CaseNumber (Auto Number), CreatedDate, ClosedDate (Date/Time), IsClosed (Checkbox) | Complaint through closure. Match customer and Asset. |
 

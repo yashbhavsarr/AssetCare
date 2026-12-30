@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Positive_Whole_Quantity</fullName>
+    <active>true</active>
+    <description>Sell equipment in positive whole units.</description>
+    <errorConditionFormula>OR(Quantity &lt;= 0, MOD(Quantity, 1) != 0)</errorConditionFormula>
+    <errorDisplayField>Quantity</errorDisplayField>
+    <errorMessage>Enter a positive whole number of equipment units.</errorMessage>
+</ValidationRule>

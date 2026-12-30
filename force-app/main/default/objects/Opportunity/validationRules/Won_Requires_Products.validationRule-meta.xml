@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Won_Requires_Products</fullName>
+    <active>true</active>
+    <description>Require at least one opportunity product before a sale can be won.</description>
+    <errorConditionFormula>AND(IsWon, NOT(HasOpportunityLineItem))</errorConditionFormula>
+    <errorDisplayField>StageName</errorDisplayField>
+    <errorMessage>Add at least one equipment product before closing this opportunity as won.</errorMessage>
+</ValidationRule>

@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · Phase 1.2 deployed the Product catalogue to AssetCareDev. The remaining lifecycle is planned.
+**Status** · AssetCareDev uses single-currency USD. Phases 1.2 and 1.3 deployed the catalogue and sales rules. Delivery and service features are planned.
 
 ## Product catalogue
 
@@ -18,7 +18,18 @@ sf apex run --file scripts/apex/verifyCatalogue.apex --target-org AssetCareDev
 
 The verification script checks defaults, valid products and validation errors, then rolls back its test records.
 
-## Planned workflow
+## Customer acquisition and sales
+
+After seeding the catalogue, run the sales demo as System Administrator. The seed converts a fictional Lead once and checks the existing records on repeat runs. It preserves the stage and stops if the sale has closed. The verification script rolls back all test writes.
+
+```powershell
+sf apex run --file scripts/apex/seedSales.apex --target-org AssetCareDev
+sf apex run --file scripts/apex/verifySales.apex --target-org AssetCareDev
+```
+
+Open AssetCare → Opportunities → ABC Textiles - Equipment Purchase → Related → Products. Check the Standard Price Book, two AC-100 units and one IP-200 unit, totaling USD 215,000. The sale starts open. Only equipment in positive whole units can be added. Closed Won requires products and creates no Assets.
+
+## Business workflow
 
 Product catalogue → Lead → Account, Contact and Opportunity → Closed Won → Full delivery confirmation → One Asset per equipment unit → Warranty activation → Case → Warranty verification → Customer estimate approval when out of warranty → Technician assignment → Repair and spare parts consumption → Service closure → Analytics
 

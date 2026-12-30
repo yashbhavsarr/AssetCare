@@ -11,6 +11,12 @@ AssetCareDev reported Developer Edition and IsSandbox = false. The CLI described
 
 Active licenses showed 2 of 4 Salesforce seats used and 0 of 6 Salesforce Platform seats used. Verify role entitlements before assigning access. Technicians need no seats. The limits snapshot showed 5 of 5 MB data storage, 20 of 20 MB file storage and 14,999 of 15,000 daily API requests remaining. Use small fictional datasets. Custom object, field and Flow quotas were unavailable in the limits output.
 
+## Phase 1.3 · Sales
+
+AssetCareDev uses USD and the master sales process. Lead statuses are Open - Not Contacted, Working - Contacted, Closed - Converted and Closed - Not Converted. No custom conversion mappings were returned. Native conversion verified company, industry and address on Account, name, title and address on Contact, and an open Prospecting Opportunity. The assigned administrator layouts already included Products and the required sales fields.
+
+OpportunityLineItem validation checks Product2.Item_Type__c and whole positive Quantity. Opportunity validation uses IsWon and HasOpportunityLineItem. The rules compiled and passed transaction tests without deployed Apex. Closing a sale created no Assets.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.
