@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 3.1 adds Equipment Service Cases to the catalogue, sales and delivery workflow. Warranty assessment and repair automation are planned.
+**Status** · AssetCareDev uses single-currency USD. Phase 3.2 adds automatic warranty assessment for Equipment Service Cases. Approval and repair automation are planned.
 
 ## Product catalogue
 
@@ -55,6 +55,12 @@ npm run test:unit -- --runInBand
 In AssetCare, open **Cases → New**. System Administrators use the Equipment Service record type by default. Select the customer, its contact and one of its Assets. Reported On defaults to today and cannot be in the future. Fault Category defaults to Unknown. Warranty Eligibility starts at Pending Review and both warranty fields are read-only on the layout.
 
 To check the layout without saving, use ABC Textiles Pvt. Ltd., Riya Mehta and AC-100-0001, then cancel. The System Administrator profile has Edit Read Only Fields, so the warranty fields can appear editable for administrators. No demo Case is required.
+
+## Verify warranty eligibility
+
+Open **Setup → Flows → Case - Warranty Eligibility → Debug**. Use a Case creation simulation with rollback enabled. Select Equipment Service, ABC Textiles Pvt. Ltd., Riya Mehta and Asset AC-100-0001. Set Reported On to 30 December 2026, the warranty start, and choose Manufacturing Defect. Check the final record values for Covered and the manufacturing defect reason. Repeat with Misuse for Not Covered and Unknown for Pending Review. The Case status stays unchanged.
+
+For an expiry check, use an isolated Asset whose warranty has already expired. A report on the expiry date is outside coverage. The demo expiry is still in the future and Case intake rejects future dates.
 
 ## Business workflow
 

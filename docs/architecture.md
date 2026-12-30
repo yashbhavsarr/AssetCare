@@ -53,6 +53,14 @@ Four rules use RecordType.DeveloperName to scope required customer and equipment
 
 The administrator profile sets both warranty fields to read-only, as does the layout. Its existing Edit Read Only Fields permission overrides those restrictions for administrators. The UI API reports both fields as editable for that profile. Keep service operators free of that override when assigning access.
 
+## Phase 3.2 · Warranty assessment
+
+The active Case_Warranty_Eligibility Flow runs before save on creation or a change to AssetId, RecordTypeId, Reported_On__c, Fault_Category__c, Warranty_Eligibility__c or Warranty_Reason__c. A RecordType lookup matches the current ID, Case and Equipment_Service. Other types exit before the Asset lookup.
+
+The ordered decision checks missing information first, then dates, excluded faults and manufacturing defects. The default requests investigation. Each outcome assigns only eligibility and reason to the triggering Case. Manual changes to either result trigger recalculation. The Flow uses the report date and the Asset's stored warranty dates. Case status stays unchanged.
+
+Phase 3.1 validation still requires an Asset and reported date for Equipment Service. Missing warranty dates on an otherwise valid Case can save as Pending Review.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.
