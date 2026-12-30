@@ -39,7 +39,7 @@ The Equipment_Service record type uses the AssetCare Service support process. Ac
 | Object | Fields | Constraints |
 | --- | --- | --- |
 | Technician__c | Name (Text), Technician_Code__c (Text 20, unique external ID), Specialization__c (required restricted Picklist), Active__c and Available__c (Checkbox, default true), Max_Concurrent_Cases__c (Number 2,0, default 3) | Deployed. Capacity must be 1–10. One technician can serve many Cases without a login. |
-| Spare_Part_Usage__c | Name (Auto Number), Case__c (Lookup → Case), Part__c (Lookup → Product2), Quantity__c (Number 18,0), Used_On__c (Date), Consumption_Key__c (Text 80, unique) | Require an open, repair-authorized Case, active spare part and positive quantity. Reuse the same key for retries. Separate legitimate uses get distinct keys. |
+| Spare_Part_Usage__c | Name (Auto Number), Case__c and Product__c (required lookups), Quantity__c (Number 9,0), Unit_Price__c (Currency 12,2), Line_Total__c (Currency formula), Request_Id__c (Text 80), Consumption_Key__c (unique Text 100) | Immutable line per product in a request. CreatedDate records posting time. Product2 requires a validation rule and deletion guard because Salesforce rejects restricted deletion on this lookup. |
 
 One sales line can produce many Assets. Each Asset can have many Cases. Each Case can have many usage entries. Preserve referenced sales lines and posted usage for audit.
 

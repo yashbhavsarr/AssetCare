@@ -22,7 +22,8 @@ Phases 0.8 and 0.9 cover documentation and read-only verification. Implementatio
 | 4.2 · Technician assignment | Verify eligibility, utilization ranking, locked capacity checks, assignment guards and preservation of owner and SLA timestamps. |
 | 4.3 · Assign Technician | Check the desktop Case feed action, recommended selection, explicit confirmation, stale capacity recovery and refresh. Preserve both demo Cases. |
 | 4.4 · Repair execution | Verify Assigned → In Repair → Closed, notes, timestamp protection, capacity release and one owner follow-up task. |
-| 5 · Parts consumption | Post parts usage once per event. Test concurrent stock requests, retries and rollback. Reject negative balances. |
+| 5.1 · Spare parts ledger | Verify required links, price snapshots, line totals and the Case related list. |
+| 5.2 · Consumption service | Verify stock deductions, retry rejection, rollback, access and 200-line processing. Preserve balances on reseeding. |
 | 6 · Analytics and validation | Reconcile case counts, coverage, resolution times and usage totals. Pass lifecycle, access, bulk and limit checks. |
 
 Review [architecture checks](architecture.md) at each phase.

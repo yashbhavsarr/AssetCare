@@ -2,13 +2,13 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 4.4 adds repair progress, completion and owner follow-up.
+**Status** · AssetCareDev uses single-currency USD. Phases 5.1 and 5.2 add spare parts usage and atomic stock deductions.
 
 ## Product catalogue
 
 System Administrators can edit Item Type, Warranty Months and Stock Quantity in Product Information. The six fictional products use the active Standard Price Book in USD. General user access is deferred to the security phase.
 
-Run the following commands from the repository root. The seed checks currency, rejects duplicate product codes and restores the sample values, including opening stock and prices. Use it only for development fixtures.
+Run the following commands from the repository root. The seed checks currency, rejects duplicate product codes and restores sample prices. It sets opening stock only on new products. Existing balances survive reseeding.
 
 ```powershell
 sf apex run --file scripts/apex/catalogueCurrency.apex --target-org AssetCareDev
@@ -96,6 +96,10 @@ npm run test:unit -- --runInBand technicianAssignment
 Assign **AssetCare Repair Management** to operators with Run Flows, Equipment Service access and edit rights to the Case and its status. In the Case highlights panel, choose **Manage Repair Progress**. Both demo Cases are Assigned. Close the action without starting work to preserve them.
 
 On a separate assigned test Case, select **Start Repair**, then reopen the action and save notes. Confirm the start time stays fixed. Reopen it again and choose **Complete repair and close the Case**. Describe the work and result in at least 10 trimmed characters. Check **Details → Repair Execution** for both timestamps and **Related → Activities** for one Customer repair follow-up task assigned to the owner. Closure releases capacity and is final.
+
+## Spare parts
+
+Assign **AssetCare Spare Part Consumption** to operators with Case edit access and catalogue and price book read access. Use `SparePartConsumptionService.preview(caseId)` for available parts and `consume(caseId, requestId, lines)` to post up to 200 SparePartLine inputs. Each line supplies productId and quantity. Reuse the same request ID on retry. The service returns usage IDs. Check **Related → Spare Part Usages** on the Case. V1 excludes corrections and returns.
 
 ## Business workflow
 

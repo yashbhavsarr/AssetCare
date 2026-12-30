@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Preview and post spare parts for authorized equipment repairs.</description>
+    <isLicensed>false</isLicensed>
+    <label>Consume AssetCare Spare Parts</label>
+</CustomPermission>

@@ -369,6 +369,14 @@
         </platformActionListItems>
     </platformActionList>
     <relatedLists>
+        <fields>NAME</fields>
+        <fields>Product__c</fields>
+        <fields>Quantity__c</fields>
+        <fields>Unit_Price__c</fields>
+        <fields>Line_Total__c</fields>
+        <relatedList>Spare_Part_Usage__c.Case__c</relatedList>
+    </relatedLists>
+    <relatedLists>
         <fields>TASK.SUBJECT</fields>
         <fields>TASK.WHO_NAME</fields>
         <fields>ACTIVITY.TASK</fields>

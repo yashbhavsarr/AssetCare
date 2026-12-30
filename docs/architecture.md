@@ -107,6 +107,12 @@ Manage_Repair_Progress runs in user mode. AssetCare Repair Management grants the
 
 The after-save Flow checks for an existing Customer repair follow-up task by Case and subject before creating one for the owner. It sends no email. Closed and cancelled Cases release capacity through the existing workload query.
 
+## Phases 5.1 and 5.2 · Spare parts
+
+The service checks Consume_AssetCare_Spare_Parts, Case edit access and usage create access. User-mode reads enforce sharing and field access. The narrow permission set grants usage creation and read access to managed fields. System-mode writes snapshot the active standard price, generate keys and deduct stock without granting direct stock edits.
+
+The service locks the repair Case and products, combines repeated product lines and checks stock. Each trimmed uppercase request ID reserves a unique first key ending in :1. A retry cannot post a second batch, even with different products. A savepoint rolls back usage and balances together. Triggers reject direct usage writes and protect referenced products from deletion. V1 accepts up to 200 input lines per request.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.
