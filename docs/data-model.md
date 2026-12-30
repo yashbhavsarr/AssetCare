@@ -12,19 +12,19 @@ The business model is final. Custom API names and types are proposed for impleme
 | Pricebook2, PricebookEntry | Pricebook2.Name (Text), PricebookEntry.Pricebook2Id, Product2Id (references), UnitPrice (Currency), IsActive (Checkbox) | Price each product in a price book. |
 | Opportunity | Name (Text), AccountId, Pricebook2Id (references), StageName (Picklist), IsWon, HasOpportunityLineItem (Checkboxes), CloseDate (Date) | A won sale requires at least one product. |
 | OpportunityLineItem | OpportunityId, PricebookEntryId, Product2Id (references), Quantity (Number, scale 2), UnitPrice (Currency) | Only products classified as Equipment in positive whole units. Prices use USD. |
-| Asset | Name, SerialNumber (Text, serial length 80), AccountId, ContactId, Product2Id (references), Quantity (Number), Status (Picklist) | One registered unit with Quantity = 1. Match the sale account and line product. |
+| Asset | Name, SerialNumber (Text, serial length 80), AccountId, ContactId, Product2Id (references), Quantity (Number), PurchaseDate (Date), Status (Picklist) | One registered unit with Quantity = 1. Match the sale account and line product. |
 | Case | AccountId, ContactId, AssetId (references), OwnerId (User or queue), Subject (Text), Description (Long Text), Status (Picklist), CaseNumber (Auto Number), CreatedDate, ClosedDate (Date/Time), IsClosed (Checkbox) | Complaint through closure. Match customer and Asset. |
 
 ## Standard object extensions
 
-Phase 1.2 deployed the Product2 fields below. Other extensions remain proposed.
+Phases 1.2 and 2.1 deployed the Product2, Opportunity and Asset extensions below. Case extensions remain proposed.
 
 | Object | API names and types | Constraints |
 | --- | --- | --- |
 | Product2 | Item_Type__c (restricted Picklist, Equipment or Spare Part), Warranty_Months__c (Number 3,0), Stock_Quantity__c (Number 9,0) | Both numbers default to zero. Equipment requires positive warranty months. Spare parts require zero warranty months. Single-warehouse stock cannot be negative. |
-| Opportunity | Delivery_Confirmed_On__c (Date) | Set only for full delivery of a won sale. Lock delivered quantities and products. |
-| Asset | Sales_Line__c (Lookup → OpportunityLineItem), Serial_Key__c (Text 80, unique, case-insensitive) | Require the exact originating line. Derive the key from trimmed SerialNumber across all products. Reject blanks and duplicates. |
-| Asset | Warranty_Start__c, Warranty_End__c (Date) | One coverage period. Require both dates together, start on or after delivery and end on or after start. No renewals. |
+| Opportunity | Delivery_Status__c (restricted Picklist, Pending by default or Delivered), Delivery_Date__c (Date) | Delivered requires Closed Won and a delivery date. The default applies to new records. Existing records can have blank status. DeliveryInstallationStatus__c is separate. |
+| Asset | Sales_Opportunity__c (Lookup → Opportunity), Sales_Line__c (Lookup → OpportunityLineItem), Serial_Key__c (Text 80, unique, case-insensitive) | Link the originating sale and line. Phase 2.2 will populate the normalized key from SerialNumber and check the links. |
+| Asset | Warranty_Start_Date__c, Warranty_End_Date__c (Date), Warranty_Status__c (Formula, Text) | Expiry must follow start when both dates exist. Missing either date yields Not Registered. Before start the status is Not Started. From start through the day before expiry it is Active. On and after expiry it is Expired. |
 | Case | Technician__c (Lookup → Technician__c), Coverage__c (Picklist, Pending, Covered, Out of Warranty), Verified_On__c (Date), Coverage_Reason__c (Text 255) | Record verification before assignment. Require an active technician for repair. |
 | Case | Estimate__c (Currency 16,2), Estimate_Approved__c (Checkbox), Approved_On__c (Date), Approval_Reference__c (Text 255) | Require a positive estimate and recorded customer approval before uncovered work. Reset approval on estimate changes. |
 | Case | Repair_Outcome__c (Long Text Area), No_Parts_Used__c (Checkbox) | Require outcome and either posted usage or explicit no-parts confirmation at closure. |

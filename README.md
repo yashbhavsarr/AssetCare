@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phases 1.2 and 1.3 deployed the catalogue and sales rules. Delivery and service features are planned.
+**Status** · AssetCareDev uses single-currency USD. Phase 2.1 adds the delivery and Asset data model to the catalogue and sales rules. Delivery automation and service features are planned.
 
 ## Product catalogue
 
@@ -28,6 +28,12 @@ sf apex run --file scripts/apex/verifySales.apex --target-org AssetCareDev
 ```
 
 Open AssetCare → Opportunities → ABC Textiles - Equipment Purchase → Related → Products. Check the Standard Price Book, two AC-100 units and one IP-200 unit, totaling USD 215,000. The sale starts open. Only equipment in positive whole units can be added. Closed Won requires products and creates no Assets.
+
+## Delivery and Asset data
+
+The Opportunity Delivery section shows status and date. Delivered requires Closed Won and a delivery date. The Asset layout shows the originating opportunity and sales line, serial key and warranty coverage. Delivery fields and the serial key are read-only on these layouts.
+
+Warranty coverage starts on the start date and expires on the end date. Missing either date displays Not Registered. Phase 2.2 will handle delivery confirmation, serial normalization and Asset creation.
 
 ## Business workflow
 

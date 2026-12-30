@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Warranty_End_After_Start</fullName>
+    <active>true</active>
+    <description>Require an exclusive expiry after the first day of coverage.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Warranty_Start_Date__c)), NOT(ISBLANK(Warranty_End_Date__c)), Warranty_End_Date__c &lt;= Warranty_Start_Date__c)</errorConditionFormula>
+    <errorDisplayField>Warranty_End_Date__c</errorDisplayField>
+    <errorMessage>Enter a warranty end date later than the start date.</errorMessage>
+</ValidationRule>

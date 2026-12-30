@@ -17,6 +17,12 @@ AssetCareDev uses USD and the master sales process. Lead statuses are Open - Not
 
 OpportunityLineItem validation checks Product2.Item_Type__c and whole positive Quantity. Opportunity validation uses IsWon and HasOpportunityLineItem. The rules compiled and passed transaction tests without deployed Apex. Closing a sale created no Assets.
 
+## Phase 2.1 · Delivery and Asset schema
+
+AssetCareDev accepted both sales lookups, including Sales_Line__c → OpportunityLineItem. The 80-character Serial_Key__c is unique without case sensitivity. Uniqueness applies to populated keys. Phase 2.2 must normalize serials, reject blanks and verify the sale, line, account and product match.
+
+The administrator layouts show delivery status, delivery date and serial key as read-only. Layout settings restrict page edits. Administrator API access remains writable for stored fields. The warranty formula is read-only and evaluates TODAY() against an inclusive start and exclusive expiry. Missing dates return Not Registered.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

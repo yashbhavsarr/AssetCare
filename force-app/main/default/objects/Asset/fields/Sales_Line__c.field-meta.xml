@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_Line__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Opportunity product that identifies the sold unit.</description>
+    <label>Sales Line</label>
+    <referenceTo>OpportunityLineItem</referenceTo>
+    <relationshipLabel>Sold Assets</relationshipLabel>
+    <relationshipName>Sold_Assets</relationshipName>
+    <type>Lookup</type>
+</CustomField>

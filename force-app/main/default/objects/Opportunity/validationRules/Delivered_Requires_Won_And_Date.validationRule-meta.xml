@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Delivered_Requires_Won_And_Date</fullName>
+    <active>true</active>
+    <description>Require a won sale and a date for full delivery.</description>
+    <errorConditionFormula>AND(ISPICKVAL(Delivery_Status__c, "Delivered"), OR(NOT(ISPICKVAL(StageName, "Closed Won")), ISBLANK(Delivery_Date__c)))</errorConditionFormula>
+    <errorDisplayField>Delivery_Status__c</errorDisplayField>
+    <errorMessage>Set the stage to Closed Won and enter a delivery date before marking the sale Delivered.</errorMessage>
+</ValidationRule>
