@@ -6,7 +6,8 @@
 | Registration staff | Use Confirm Delivery in desktop Lightning Experience to review the sale and enter one serial per unit. Confirm a full won sale in one transaction of at most 200 units. Register each Asset with a globally unique serial and its originating line. Reject partial deliveries, corrections and returns. |
 | Registration staff | Activate one warranty period on the Asset. Coverage includes the start date and excludes the expiry date. Renewals are excluded. |
 | Service agent | Use Register Complaint on a registered equipment Asset. Select a contact from its customer account and enter the complaint, origin, priority, fault and report date. The date cannot be in the future. The new Equipment Service Case shows the coverage decision. Uncovered repairs require customer estimate approval before work or parts consumption. |
-| Coordinator | Assign an active Technician__c record to the verified Case. Keep service ownership with a licensed user or queue. |
+| Service agent | Authorize covered repairs or record a positive estimate and the customer's dated decision, method and evidence for uncovered repairs. Investigate pending coverage first. |
+| Coordinator | Assign an active Technician__c record to the verified Case. The daily SLA check flags overdue assignments once for the Case owner. |
 | Technician and service staff | The technician supplies diagnosis, work performed and parts used. Licensed staff record these details on the Case and its usage entries. |
 | Service agent | Close completed repairs only after recording the outcome and parts usage or confirming no parts were needed. |
 | Service manager | Report on case volume, coverage, resolution time and consumption by product and period. |

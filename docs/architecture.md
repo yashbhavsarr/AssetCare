@@ -71,6 +71,18 @@ The Flow creates one New Case and reads it back for the confirmation. The existi
 
 Service operators need Run Flows and access to this Flow when restricted. They need the Asset action and Equipment Service record type, record visibility and field read access for Asset, Product2, Account and Contact, and Case create and read access. Grant write access to the intake fields and read access to Case Number and Warranty Eligibility. The action does not require delivery confirmation privileges.
 
+## Phase 3.3B · Repair authorization
+
+Manage_Repair_Authorization runs in user mode from the Equipment Service Case. The AssetCare Repair Authorization permission set grants the Flow, custom permission and authorization field access. Operators also need Run Flows and Case record edit access. Validation rules protect direct edits. Covered repairs use Not Required and move to Ready for Assignment. Pending Review blocks authorization. An uncovered estimate moves the Case to Awaiting Customer Approval. Approval releases the Case for assignment and decline cancels it. Submission locks the estimate and warranty inputs. Final evidence is immutable.
+
+## Phase 3.4 · Assignment SLA
+
+Case_Initialize_Assignment_SLA runs before save for Ready for Assignment Cases with both timestamps blank. The record type lookup matches Equipment_Service by developer name. The first readiness time fixes the deadline at 24, 48 or 72 elapsed hours for High, Medium or Low. Later priority changes preserve it.
+
+Case_Assignment_SLA_Escalation runs at 9 AM America/Los_Angeles. Salesforce requires literal start filters, so the Flow selects ready Cases with a deadline and no escalation timestamp. It rereads the Case to verify the deadline has passed, current status and record type. It looks for an existing task by Case and subject before creating a High priority task for the current owner. The Flow stamps the Case after task creation or when it finds the existing task. An unhandled write failure rolls back the transaction. Status stays unchanged. This daily check can lag the deadline by up to a day.
+
+The two demo Cases were backfilled at 2026-12-30 21:38:37 UTC using the current time in Salesforce. This is a demo baseline. The API tests verified the deadline, overdue selection and task lookup separately. The scheduled execution remains unobserved.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

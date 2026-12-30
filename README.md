@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 3.3A adds guided complaint registration from an Asset. Approval and repair automation are planned.
+**Status** · AssetCareDev uses single-currency USD. Phase 3.4 adds assignment deadlines and overdue monitoring after repair authorization.
 
 ## Product catalogue
 
@@ -69,6 +69,12 @@ Service users need Run Flows, access to this Flow if restricted, the Equipment S
 Open **Setup → Flows → Case - Warranty Eligibility → Debug**. Use a Case creation simulation with rollback enabled. Select Equipment Service, ABC Textiles Pvt. Ltd., Riya Mehta and Asset AC-100-0001. Set Reported On to 30 December 2026, the warranty start, and choose Manufacturing Defect. Check the final record values for Covered and the manufacturing defect reason. Repeat with Misuse for Not Covered and Unknown for Pending Review. The Case status stays unchanged.
 
 For an expiry check, use an isolated Asset whose warranty has already expired. A report on the expiry date is outside coverage. The demo expiry is still in the future and Case intake rejects future dates.
+
+## Repair authorization and assignment SLA
+
+Assign **AssetCare Repair Authorization** to authorized operators with Run Flows, Equipment Service record type access and Case edit access. Open **Cases → Manage Repair Authorization**. Confirm covered repairs directly. For uncovered repairs, submit a positive estimate and reopen the action to record the customer decision, date, method and notes. Pending Review requires investigation. The action sends no messages.
+
+Check **Details → Assignment SLA** on Cases 00001053 and 00001054. The demo backfill used the current time, not historical readiness. High and Medium deadlines are 24 and 48 hours later. Low priority allows 72 hours. After the first 9 AM Pacific run at or beyond the deadline, check **Related → Activities** for one high-priority **Overdue technician assignment** task and confirm the escalation timestamp. The Case stays Ready for Assignment.
 
 ## Business workflow
 

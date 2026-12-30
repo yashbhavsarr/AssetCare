@@ -16,8 +16,10 @@ Phases 0.8 and 0.9 cover documentation and read-only verification. Implementatio
 | 3.1 · Equipment Service Cases | Verify the support process, administrator layout, field defaults and account, contact, asset and date checks. Roll back test Cases. |
 | 3.2 · Warranty eligibility | Verify the five outcomes, inclusive start and exclusive expiry, fault changes and manual override correction. Preserve Case status and exclude other record types. |
 | 3.3A · Guided complaint registration | Launch Register Complaint from an Asset. Verify customer-specific contacts, required inputs and saved Case number and eligibility. Preserve demo Assets and remove test Cases. |
-| 4 · Case and assignment | Assign an active technician without a new license. Block uncovered repairs until customer approval and invalidate approval on estimate changes. |
+| 3.3B · Repair authorization | Verify covered authorization, investigation blocking, positive estimates, decision evidence and locked approvals. |
+| 3.4 · Assignment SLA | Verify 24, 48 and 72 hour deadlines, a 9 AM daily check, one overdue owner task and unchanged Case status. |
+| 4 · Technician assignment | Assign an active technician without a new license. |
 | 5 · Repair and closure | Post parts usage once per event. Test concurrent stock requests, retries and rollback. Reject negative balances and incomplete closure. Close with parts or explicit no-parts confirmation. |
 | 6 · Analytics and validation | Reconcile case counts, coverage, resolution times and usage totals. Pass lifecycle, access, bulk and limit checks. |
 
-Confirm what evidence qualifies as customer approval. Review [architecture checks](architecture.md) at each phase.
+Review [architecture checks](architecture.md) at each phase.
