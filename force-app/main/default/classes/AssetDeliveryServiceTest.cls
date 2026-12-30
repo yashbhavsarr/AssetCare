@@ -2,6 +2,10 @@
 public with sharing class AssetDeliveryServiceTest {
     @TestSetup
     static void prepareSales() {
+        createSales();
+    }
+
+    public static void createSales() {
         Account customer = new Account(Name='Delivery test customer');
         insert customer;
         Id book = Test.getStandardPricebookId();

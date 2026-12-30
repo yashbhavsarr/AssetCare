@@ -11,6 +11,7 @@ Phases 0.8 and 0.9 cover documentation and read-only verification. Implementatio
 | 1.3 · Customer acquisition and sales | Convert a fictional Lead, add whole equipment units from the Standard Price Book and verify that only a populated sale can close as won. Confirm zero Assets and keep the demo open. |
 | 2.1 · Delivery and Asset data model | Verify the sales lookups, unique serial key, delivery and warranty rules, administrator access and warranty boundaries. Keep the demo open. |
 | 2.2 · Delivery and registration | Confirm a full sale of up to 200 units through Apex. Reconcile every line, validate month-end expiry and reject duplicate serials, replays and direct edits. Verify rollback and keep the demo open. |
+| 2.3 · Delivery screen action | Verify desktop action visibility, authorized preview, grouped serial entry, validation, retry and refresh. Keep the demonstration sale open. |
 | 4 · Case and assignment | Verify coverage at both boundaries and outside the period. Assign an active technician without a new license. Block uncovered repairs until customer approval and invalidate approval on estimate changes. |
 | 5 · Repair and closure | Post parts usage once per event. Test concurrent stock requests, retries and rollback. Reject negative balances and incomplete closure. Close with parts or explicit no-parts confirmation. |
 | 6 · Analytics and validation | Reconcile case counts, coverage, resolution times and usage totals. Pass lifecycle, access, bulk and limit checks. |

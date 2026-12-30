@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 2.2 adds Apex delivery confirmation to the catalogue, sales and Asset model. The delivery UI and service workflows are planned.
+**Status** · AssetCareDev uses single-currency USD. Phase 2.3 adds the Confirm Delivery screen action to the catalogue, sales and Asset model. Service workflows are planned.
 
 ## Product catalogue
 
@@ -37,10 +37,15 @@ Warranty coverage starts on delivery and expires on the end date. Missing either
 
 For authorized operators, assign **AssetCare Delivery** in Setup → Permission Sets → Manage Assignments. The operator also needs standard access to the sale, products and Asset creation. See [security boundaries](docs/architecture.md) for details.
 
-Apex callers use `AssetDeliveryService.confirm(request)` with an `AssetDeliveryRequest` containing `opportunityId`, `deliveryDate` and `lines`. Each `AssetDeliveryLine` contains `lineId` and `serialNumbers`. Submit every line together, up to 200 units. The result includes the sale ID, date and created Asset IDs. The demo stays open for later testing.
+In desktop Lightning Experience, open an Opportunity and select **Confirm Delivery** from the action menu. The action requires the Opportunity Layout. If a custom record page uses Dynamic Actions, add Confirm Delivery to its highlights panel. The Salesforce mobile app does not support this LWC action.
+
+On ABC Textiles - Equipment Purchase, verify Prospecting, Pending and three units. The action should explain that Closed Won is required. Cancel to preserve the demo. For a separate Closed Won test sale, check the date and enter a serial for each unit. Try a blank and a duplicate with different casing and spaces. Correct the errors before confirming a real delivery. Confirmation registers all units and locks the delivered sale. V1 allows up to 200 units.
+
+Apex callers use `AssetDeliveryService.confirm(request)` with an `AssetDeliveryRequest` containing `opportunityId`, `deliveryDate` and `lines`. Each `AssetDeliveryLine` contains `lineId` and `serialNumbers`. The result includes the sale ID, date and created Asset IDs.
 
 ```powershell
-sf apex run test --tests AssetDeliveryServiceTest --tests AssetDeliveryGuardTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
+sf apex run test --tests AssetDeliveryServiceTest --tests AssetDeliveryGuardTest --tests AssetDeliveryControllerTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
+npm run test:unit -- --runInBand
 ```
 
 ## Business workflow

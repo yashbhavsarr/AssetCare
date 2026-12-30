@@ -31,7 +31,15 @@ The service locks the Opportunity before checking Closed Won and Pending or blan
 
 System-mode DML permits controlled writes to the sales lookups, warranty snapshot, serial key and delivery fields without granting operators direct edit access to them. The guard checks the pending service writes. Its without-sharing parent lookup checks delivered state even for callers lacking parent visibility. It returns no records. Line changes acquire the same Opportunity lock as confirmation.
 
-Delivery locks the sale's account, stage, close date and delivery fields. It blocks additions, changes and deletions of sales lines and protects registered Asset identity, sales references and warranty dates. V1 excludes partial delivery, corrections, returns and registration deletion. The service has no UI endpoint.
+Delivery locks the sale's account, stage, close date and delivery fields. It blocks additions, changes and deletions of sales lines and protects registered Asset identity, sales references and warranty dates. V1 excludes partial delivery, corrections, returns and registration deletion.
+
+## Phase 2.3 · Confirm Delivery
+
+The desktop Opportunity screen action waits for the record ID setter. AssetDeliveryController exposes a read-only preview and a confirmation endpoint. Both use the service's permission, record access and eligibility checks. Preview queries use user mode without locking and return the current Salesforce date, sale summary, equipment lines and any blocker. Blank delivery status displays as Pending.
+
+The LWC checks blanks and duplicate trimmed uppercase serials across all lines. It keeps input on rejection and prevents duplicate submission. Confirmation reads the sale again under lock and validates the complete request. On success the component notifies Lightning Data Service, requests a page refresh, shows a toast and closes. A refresh failure prompts a manual refresh after confirmation.
+
+AssetCare Delivery grants access to the controller and preview DTO. The standard Opportunity Layout supplies the action. Custom Dynamic Actions pages need their own action placement.
 
 ## Implementation decisions
 

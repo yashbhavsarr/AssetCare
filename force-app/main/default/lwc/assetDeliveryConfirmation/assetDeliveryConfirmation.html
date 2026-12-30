@@ -1,0 +1,69 @@
+<template>
+    <lightning-quick-action-panel header="Confirm Delivery">
+        <template lwc:if={loading}>
+            <div class="slds-is-relative slds-p-vertical_xx-large">
+                <lightning-spinner alternative-text="Loading delivery details" size="small"></lightning-spinner>
+            </div>
+        </template>
+        <template lwc:if={error}>
+            <div role="alert" class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium">
+                {error}
+            </div>
+        </template>
+        <template lwc:if={sale}>
+            <h2 class="slds-text-heading_small">{sale.opportunityName}</h2>
+            <dl class="slds-grid slds-wrap slds-m-top_small">
+                <div class="slds-size_1-of-2 slds-p-bottom_small">
+                    <dt class="slds-text-title">Customer</dt>
+                    <dd>{sale.customerName}</dd>
+                </div>
+                <div class="slds-size_1-of-2 slds-p-bottom_small">
+                    <dt class="slds-text-title">Stage</dt>
+                    <dd>{sale.stage}</dd>
+                </div>
+                <div class="slds-size_1-of-2">
+                    <dt class="slds-text-title">Delivery status</dt>
+                    <dd>{sale.deliveryStatus}</dd>
+                </div>
+                <div class="slds-size_1-of-2">
+                    <dt class="slds-text-title">Equipment units</dt>
+                    <dd>{sale.unitCount}</dd>
+                </div>
+            </dl>
+            <template lwc:if={sale.blocker}>
+                <p role="status" class="slds-box slds-theme_shade slds-m-top_medium">{sale.blocker}</p>
+            </template>
+            <template lwc:if={canConfirm}>
+                <div class="slds-grid slds-grid_vertical-align-end slds-m-top_medium">
+                    <lightning-input type="date" data-date label="Actual delivery date" value={deliveryDate}
+                        max={sale.today} required disabled={saving} onchange={handleDate}>
+                    </lightning-input>
+                    <p class="slds-m-left_medium slds-p-bottom_x-small" aria-live="polite">
+                        {completed} of {sale.unitCount} serial numbers entered
+                    </p>
+                </div>
+                <template for:each={groups} for:item="group">
+                    <fieldset key={group.id} class="slds-border_top slds-m-top_medium slds-p-top_small">
+                        <legend class="slds-text-title_bold">{group.name} · {group.code}</legend>
+                        <p class="slds-text-color_weak">Quantity {group.quantity} · Warranty {group.months} months</p>
+                        <template for:each={group.units} for:item="unit">
+                            <lightning-input key={unit.key} data-unit={unit.key} type="text" label={unit.label}
+                                value={unit.value} maxlength="80" required disabled={saving} onchange={handleSerial}>
+                            </lightning-input>
+                        </template>
+                    </fieldset>
+                </template>
+            </template>
+        </template>
+        <div slot="footer">
+            <lightning-button label="Cancel" disabled={saving} onclick={close}></lightning-button>
+            <template lwc:if={canConfirm}>
+                <lightning-button data-confirm class="slds-m-left_small" variant="brand" label="Confirm"
+                    disabled={saving} onclick={handleConfirm}></lightning-button>
+            </template>
+        </div>
+        <template lwc:if={saving}>
+            <lightning-spinner alternative-text="Confirming delivery" size="small"></lightning-spinner>
+        </template>
+    </lightning-quick-action-panel>
+</template>

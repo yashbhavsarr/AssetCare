@@ -5,6 +5,36 @@ public with sharing class AssetDeliveryService {
     private static Id confirmingId;
     private static Date confirmingDate;
 
+    public static AssetDeliveryPreview preview(Id opportunityId) {
+        checkPermissions();
+        Opportunity sale = loadSale(opportunityId, false);
+        AssetDeliveryPreview result = new AssetDeliveryPreview();
+        result.opportunityName = sale.Name;
+        result.customerName = sale.Account == null ? null : sale.Account.Name;
+        result.stage = sale.StageName;
+        result.deliveryStatus = String.isBlank(sale.Delivery_Status__c) ? 'Pending' : sale.Delivery_Status__c;
+        result.today = Date.today();
+        result.lines = loadLines(sale.Id);
+        result.unitCount = 0;
+        for (OpportunityLineItem line : result.lines) {
+            result.unitCount += line.Quantity;
+        }
+        if (result.lines.size() > MAX_UNITS) {
+            // A bounded preview cannot show all lines, so obtain the complete count separately.
+            AggregateResult totals = [
+                SELECT SUM(Quantity) units FROM OpportunityLineItem WHERE OpportunityId = :sale.Id WITH USER_MODE
+            ];
+            result.unitCount = (Decimal)totals.get('units');
+        }
+        try {
+            validateSale(sale);
+            validateLines(result.lines);
+        } catch (DeliveryException ex) {
+            result.blocker = ex.getMessage();
+        }
+        return result;
+    }
+
     public static AssetDeliveryResult confirm(AssetDeliveryRequest request) {
         checkPermissions();
         if (request == null || request.opportunityId == null ||
@@ -21,8 +51,11 @@ public with sharing class AssetDeliveryService {
             throw new DeliveryException('A delivery is already being processed.');
         }
         try {
-            Opportunity sale = lockSale(request.opportunityId);
-            List<Asset> units = prepareUnits(sale, request);
+            Opportunity sale = loadSale(request.opportunityId, true);
+            validateSale(sale);
+            List<OpportunityLineItem> sold = loadLines(sale.Id);
+            validateLines(sold);
+            List<Asset> units = prepareUnits(sale, request, sold);
             return saveDelivery(sale.Id, request.deliveryDate, units);
         } catch (QueryException ex) {
             throw new DeliveryException('Check sales and product access, or retry if the sale is busy.');
@@ -56,11 +89,22 @@ public with sharing class AssetDeliveryService {
         }
     }
 
-    private static Opportunity lockSale(Id saleId) {
-        List<Opportunity> sales = [
-            SELECT Id, AccountId, StageName, CloseDate, Delivery_Status__c, Delivery_Date__c
-            FROM Opportunity WHERE Id = :saleId WITH USER_MODE FOR UPDATE
-        ];
+    private static Opportunity loadSale(Id saleId, Boolean lockForDelivery) {
+        if (saleId == null || saleId.getSObjectType() != Opportunity.SObjectType) {
+            throw new DeliveryException('Select an opportunity.');
+        }
+        List<Opportunity> sales;
+        if (lockForDelivery) {
+            sales = [
+                SELECT Id, AccountId, StageName, CloseDate, Delivery_Status__c, Delivery_Date__c
+                FROM Opportunity WHERE Id = :saleId WITH USER_MODE FOR UPDATE
+            ];
+        } else {
+            sales = [
+                SELECT Id, Name, AccountId, Account.Name, StageName, Delivery_Status__c, Delivery_Date__c
+                FROM Opportunity WHERE Id = :saleId WITH USER_MODE
+            ];
+        }
         if (sales.isEmpty()) {
             throw new DeliveryException('The opportunity is missing or unavailable.');
         }
@@ -71,7 +115,10 @@ public with sharing class AssetDeliveryService {
         if (access.isEmpty() || !access[0].HasEditAccess) {
             throw new DeliveryException('You need edit access to this opportunity.');
         }
-        Opportunity sale = sales[0];
+        return sales[0];
+    }
+
+    private static void validateSale(Opportunity sale) {
         if (sale.StageName != 'Closed Won' || sale.AccountId == null) {
             throw new DeliveryException('Select a Closed Won opportunity with a customer account.');
         }
@@ -79,32 +126,26 @@ public with sharing class AssetDeliveryService {
             sale.Delivery_Date__c != null) {
             throw new DeliveryException('Delivery is already confirmed or the delivery state is inconsistent.');
         }
-        return sale;
     }
 
-    private static List<Asset> prepareUnits(Opportunity sale, AssetDeliveryRequest request) {
-        Map<Id, List<String>> submitted = new Map<Id, List<String>>();
-        for (AssetDeliveryLine line : request.lines) {
-            if (line == null || line.lineId == null || submitted.containsKey(line.lineId)) {
-                throw new DeliveryException('Provide each sales line exactly once.');
-            }
-            submitted.put(line.lineId, line.serialNumbers);
-        }
-        List<OpportunityLineItem> sold = [
-            SELECT Id, Quantity, Product2Id, Product2.Name, Product2.Item_Type__c, Product2.Warranty_Months__c
-            FROM OpportunityLineItem WHERE OpportunityId = :sale.Id WITH USER_MODE LIMIT 201
+    private static List<OpportunityLineItem> loadLines(Id saleId) {
+        return [
+            SELECT Id, Quantity, Product2Id, Product2.Name, Product2.ProductCode,
+                Product2.Item_Type__c, Product2.Warranty_Months__c
+            FROM OpportunityLineItem WHERE OpportunityId = :saleId WITH USER_MODE
+            ORDER BY CreatedDate, Id LIMIT 201
         ];
+    }
+
+    private static void validateLines(List<OpportunityLineItem> sold) {
+        if (sold.isEmpty()) {
+            throw new DeliveryException('Add equipment products before confirming delivery.');
+        }
         if (sold.size() > MAX_UNITS) {
             throw new DeliveryException('V1 supports at most 200 units per delivery.');
         }
-        if (sold.isEmpty() || submitted.size() != sold.size()) {
-            throw new DeliveryException('Include every sales line from this opportunity.');
-        }
         Integer totalUnits = 0;
         for (OpportunityLineItem line : sold) {
-            if (!submitted.containsKey(line.Id)) {
-                throw new DeliveryException('Use only sales lines from this opportunity.');
-            }
             if (line.Product2 == null || line.Product2.Item_Type__c != 'Equipment') {
                 throw new DeliveryException('Every sales line must be classified as Equipment.');
             }
@@ -115,18 +156,36 @@ public with sharing class AssetDeliveryService {
                 throw new DeliveryException('V1 supports at most 200 units per delivery.');
             }
             totalUnits += line.Quantity.intValue();
+            Decimal months = line.Product2.Warranty_Months__c;
+            if (months == null || months <= 0 || months > 999 || months != months.intValue()) {
+                throw new DeliveryException('Set a valid equipment warranty of 1 to 999 months.');
+            }
+        }
+    }
+
+    private static List<Asset> prepareUnits(Opportunity sale, AssetDeliveryRequest request,
+        List<OpportunityLineItem> sold) {
+        Map<Id, List<String>> submitted = new Map<Id, List<String>>();
+        for (AssetDeliveryLine line : request.lines) {
+            if (line == null || line.lineId == null || submitted.containsKey(line.lineId)) {
+                throw new DeliveryException('Provide each sales line exactly once.');
+            }
+            submitted.put(line.lineId, line.serialNumbers);
+        }
+        if (submitted.size() != sold.size()) {
+            throw new DeliveryException('Include every sales line from this opportunity.');
         }
         List<Asset> units = new List<Asset>();
         Set<String> keys = new Set<String>();
         for (OpportunityLineItem line : sold) {
+            if (!submitted.containsKey(line.Id)) {
+                throw new DeliveryException('Use only sales lines from this opportunity.');
+            }
             List<String> serials = submitted.get(line.Id);
             if (serials == null || serials.size() != line.Quantity) {
                 throw new DeliveryException('Provide one serial number per sold unit on each line.');
             }
             Decimal months = line.Product2.Warranty_Months__c;
-            if (months == null || months <= 0 || months > 999 || months != months.intValue()) {
-                throw new DeliveryException('Set a valid equipment warranty of 1 to 999 months.');
-            }
             Date expiry = request.deliveryDate.addMonths(months.intValue());
             for (String serial : serials) {
                 String key = AssetDeliveryGuard.normalize(serial);
