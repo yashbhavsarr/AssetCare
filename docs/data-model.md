@@ -1,0 +1,37 @@
+# V1 data model
+
+The business model is final. Custom API names and types are proposed for implementation. Phase 0.9 created no metadata. Each object has an Id. The standard fields below were inspected in AssetCareDev.
+
+## Standard objects and fields
+
+| Object | Fields and types | Responsibility |
+| --- | --- | --- |
+| Lead | Company, LastName (Text), Status (Picklist), IsConverted (Checkbox), ConvertedAccountId, ConvertedContactId, ConvertedOpportunityId (references) | Preserve conversion links. |
+| Account, Contact | Account.Name, Contact.LastName (Text), Contact.AccountId (Lookup → Account) | Customer and contact. |
+| Product2 | Name, ProductCode (Text), IsActive (Checkbox) | Shared equipment and spare parts catalogue. |
+| Pricebook2, PricebookEntry | Pricebook2.Name (Text), PricebookEntry.Pricebook2Id, Product2Id (references), UnitPrice (Currency), IsActive (Checkbox) | Price each product in a price book. |
+| Opportunity | Name (Text), AccountId, Pricebook2Id (references), StageName (Picklist), IsWon (Checkbox), CloseDate (Date) | Sale and commercial close. |
+| OpportunityLineItem | OpportunityId, PricebookEntryId, Product2Id (references), Quantity (Number, scale 2), UnitPrice (Currency) | Sold line. Equipment quantities must be positive whole units. |
+| Asset | Name, SerialNumber (Text, serial length 80), AccountId, ContactId, Product2Id (references), Quantity (Number), Status (Picklist) | One registered unit with Quantity = 1. Match the sale account and line product. |
+| Case | AccountId, ContactId, AssetId (references), OwnerId (User or queue), Subject (Text), Description (Long Text), Status (Picklist), CaseNumber (Auto Number), CreatedDate, ClosedDate (Date/Time), IsClosed (Checkbox) | Complaint through closure. Match customer and Asset. |
+
+## Proposed fields on standard objects
+
+| Object | API names and types | Constraints |
+| --- | --- | --- |
+| Product2 | Category__c (Picklist, Equipment or Spare Part), Stock_On_Hand__c (Number 18,0) | One warehouse balance per spare part. Whole units, zero minimum. |
+| Opportunity | Delivery_Confirmed_On__c (Date) | Set only for full delivery of a won sale. Lock delivered quantities and products. |
+| Asset | Sales_Line__c (Lookup → OpportunityLineItem), Serial_Key__c (Text 80, unique, case-insensitive) | Require the exact originating line. Derive the key from trimmed SerialNumber across all products. Reject blanks and duplicates. |
+| Asset | Warranty_Start__c, Warranty_End__c (Date) | One coverage period. Require both dates together, start on or after delivery and end on or after start. No renewals. |
+| Case | Technician__c (Lookup → Technician__c), Coverage__c (Picklist, Pending, Covered, Out of Warranty), Verified_On__c (Date), Coverage_Reason__c (Text 255) | Record verification before assignment. Require an active technician for repair. |
+| Case | Estimate__c (Currency 16,2), Estimate_Approved__c (Checkbox), Approved_On__c (Date), Approval_Reference__c (Text 255) | Require a positive estimate and recorded customer approval before uncovered work. Reset approval on estimate changes. |
+| Case | Repair_Outcome__c (Long Text Area), No_Parts_Used__c (Checkbox) | Require outcome and either posted usage or explicit no-parts confirmation at closure. |
+
+## Proposed custom objects
+
+| Object | Fields | Constraints |
+| --- | --- | --- |
+| Technician__c | Name (Text), Active__c (Checkbox) | Service directory. One technician can serve many Cases. No login required. |
+| Spare_Part_Usage__c | Name (Auto Number), Case__c (Lookup → Case), Part__c (Lookup → Product2), Quantity__c (Number 18,0), Used_On__c (Date), Consumption_Key__c (Text 80, unique) | Require an open, repair-authorized Case, active spare part and positive quantity. Reuse the same key for retries. Separate legitimate uses get distinct keys. |
+
+One sales line can produce many Assets. Each Asset can have many Cases. Each Case can have many usage entries. Preserve referenced sales lines and posted usage for audit.

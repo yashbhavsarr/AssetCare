@@ -1,0 +1,17 @@
+# V1 requirements
+
+| Actor | Required workflow |
+| --- | --- |
+| Sales representative | Maintain equipment and spare parts in Product2. Convert a Lead to Account, Contact and Opportunity. Add priced lines and close the sale as won. |
+| Registration staff | Confirm full delivery of the won sale before creating Assets. Register exactly one Asset per equipment unit with a globally unique serial and its originating line. Reject partial deliveries. |
+| Registration staff | Activate one warranty period on the Asset using approved dates. Renewals are excluded. |
+| Service agent | Open a Case for the customer and Asset. Record the coverage decision and reason. For uncovered repairs, record the estimate and customer approval before work or parts consumption. |
+| Coordinator | Assign an active Technician__c record to the verified Case. Keep service ownership with a licensed user or queue. |
+| Technician and service staff | The technician supplies diagnosis, work performed and parts used. Licensed staff record these details on the Case and its usage entries. |
+| Service agent | Close completed repairs only after recording the outcome and parts usage or confirming no parts were needed. |
+| Service manager | Report on case volume, coverage, resolution time and consumption by product and period. |
+| Administrator | Manage permissions, technician records, catalogue and opening stock for one warehouse. |
+
+Each consumption event must reduce stock exactly once. Reject insufficient stock and preserve both the balance and usage history on failure. Protect customer data through sharing and field permissions. Support bulk operations within Developer Edition limits and use fictional data only.
+
+V1 excludes partial delivery, warranty renewal, separate Work Orders, Field Service, multiple warehouses, payment, billing, paid add-ons, paid services and external integrations.

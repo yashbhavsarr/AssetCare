@@ -1,18 +1,29 @@
-# Salesforce DX Project: Next Steps
+# AssetCare — Enterprise Warranty & Service Management System
 
-Now that you’ve created a Salesforce DX project, what’s next? Here are some documentation resources to get you started.
+Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-## How Do You Plan to Deploy Your Changes?
+**Status** · Phase 0.9 finalized the V1 architecture and inspected AssetCareDev read-only. The repository contains a Salesforce DX scaffold. Business features are planned.
 
-Do you want to deploy a set of changes, or create a self-contained application? Choose a [development model](https://developer.salesforce.com/tools/vscode/en/user-guide/development-models).
+## Planned workflow
 
-## Configure Your Salesforce DX Project
+Product catalogue → Lead → Account, Contact and Opportunity → Closed Won → Full delivery confirmation → One Asset per equipment unit → Warranty activation → Case → Warranty verification → Customer estimate approval when out of warranty → Technician assignment → Repair and spare parts consumption → Service closure → Analytics
 
-The `sfdx-project.json` file contains useful configuration information for your project. See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm) in the _Salesforce DX Developer Guide_ for details about this file.
+V1 uses globally unique serials, one warranty period per Asset and one Case for each complaint and repair. Technician records require no additional user licenses. Product2 covers equipment and spare parts. Usage entries deduct stock from a single warehouse once per event.
 
-## Read All About It
+V1 excludes partial deliveries, warranty renewals, Work Orders, Field Service, payments, billing, paid add-ons and external integrations.
 
-- [Salesforce Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-- [Salesforce CLI Setup Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_intro.htm)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference.htm)
+## Stack and setup
+
+Use free Salesforce Developer Edition, Salesforce CLI and DX, VS Code with Salesforce extensions, and GitHub. The DX project uses `force-app` and source API version 62.0. Planned tools include Flow, validation rules, reports and dashboards, with Apex or Lightning Web Components (LWC) where justified.
+
+1. Open the repository in VS Code and check that `git branch --show-current` returns `develop`.
+2. Check the CLI with `sf --version`. Documentation work requires no org connection.
+3. Before future org work, verify the existing `AssetCareDev` alias against the intended Developer Edition org. Use `--target-org AssetCareDev` explicitly on every org operation. Keep authentication files and credentials private.
+
+## Project documentation
+
+- [Development rules](AGENTS.md)
+- [Requirements](docs/requirements.md)
+- [Architecture](docs/architecture.md)
+- [V1 data model](docs/data-model.md)
+- [Roadmap and acceptance criteria](docs/roadmap.md)
