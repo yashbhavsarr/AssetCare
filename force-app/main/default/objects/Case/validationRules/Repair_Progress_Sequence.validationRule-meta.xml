@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Repair_Progress_Sequence</fullName>
+    <active>true</active>
+    <description>Require a technician and the correct repair sequence while allowing cancellation.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    OR(
+        AND(ISPICKVAL(Status, "In Repair"),
+            OR(ISBLANK(Assigned_Technician__c), ISBLANK(Assigned_At__c),
+               ISNEW(), AND(ISCHANGED(Status), NOT(ISPICKVAL(PRIORVALUE(Status), "Assigned"))))),
+        AND(ISPICKVAL(Status, "Closed"),
+            OR(ISNEW(), AND(ISCHANGED(Status), NOT(ISPICKVAL(PRIORVALUE(Status), "In Repair"))))),
+        AND(ISCHANGED(Status), ISPICKVAL(PRIORVALUE(Status), "In Repair"),
+            NOT(OR(ISPICKVAL(Status, "Closed"), ISPICKVAL(Status, "Cancelled")))),
+        AND(ISCHANGED(Repair_Notes__c), NOT(OR(ISPICKVAL(Status, "In Repair"), ISPICKVAL(Status, "Closed"))))
+    )
+)</errorConditionFormula>
+    <errorMessage>Assign a technician, start the repair and then complete it. Record notes during repair or completion.</errorMessage>
+</ValidationRule>

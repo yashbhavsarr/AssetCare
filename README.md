@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 4.3 adds the Assign Technician Case action.
+**Status** · AssetCareDev uses single-currency USD. Phase 4.4 adds repair progress, completion and owner follow-up.
 
 ## Product catalogue
 
@@ -84,12 +84,18 @@ AC-100, IP-200 and PG-500 use Air Compressors, Industrial Pumps and Power Genera
 
 Assign **AssetCare Technician Assignment** to authorized operators. They also need Case record and status edit access, visibility of the technicians, and read access to the Asset and product family. Apex callers use `TechnicianAssignmentService.eligible(caseId)`, `recommend(caseId)` and `confirm(caseId, technicianId)`. A recommendation returns null when no candidate qualifies. Confirmation records the technician and time and moves the Case to Assigned. V1 excludes reassignment and unassignment.
 
-In desktop Lightning, open **AssetCare → Cases → 00001053 → Feed → Assign Technician**. Check the feed composer’s overflow menu if needed. Verify Air Compressors, the recommendation and workload bars. Choose another candidate and select **Cancel** to preserve the demo. On a separate authorized test Case, select **Confirm Assignment** and verify the refreshed status and technician. V1 assignments are final.
+On a separate authorized test Case, use **Assign Technician** in the Case highlights panel. Check the specialization, recommendation and workload bars. Select **Confirm Assignment** and verify the refreshed status and technician. V1 assignments are final.
 
 ```powershell
 sf apex run test --tests TechnicianAssignmentServiceTest --tests TechnicianAssignmentControllerTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
 npm run test:unit -- --runInBand technicianAssignment
 ```
+
+## Repair execution
+
+Assign **AssetCare Repair Management** to operators with Run Flows, Equipment Service access and edit rights to the Case and its status. In the Case highlights panel, choose **Manage Repair Progress**. Both demo Cases are Assigned. Close the action without starting work to preserve them.
+
+On a separate assigned test Case, select **Start Repair**, then reopen the action and save notes. Confirm the start time stays fixed. Reopen it again and choose **Complete repair and close the Case**. Describe the work and result in at least 10 trimmed characters. Check **Details → Repair Execution** for both timestamps and **Related → Activities** for one Customer repair follow-up task assigned to the owner. Closure releases capacity and is final.
 
 ## Business workflow
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Repair_No_Reopening</fullName>
+    <active>true</active>
+    <description>Protect completed repairs from reopening and changes to their notes.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = "Equipment_Service",
+    NOT(ISNEW()),
+    ISPICKVAL(PRIORVALUE(Status), "Closed"),
+    OR(ISCHANGED(Status), ISCHANGED(Repair_Notes__c))
+)</errorConditionFormula>
+    <errorMessage>Completed repairs cannot be reopened or revised in V1.</errorMessage>
+</ValidationRule>

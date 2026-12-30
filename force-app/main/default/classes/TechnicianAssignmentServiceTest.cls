@@ -10,6 +10,7 @@ public with sharing class TechnicianAssignmentServiceTest {
         Set<String> names = new Set<String>{'AssetCare_Repair_Authorization'};
         if (canAssign) {
             names.add('AssetCare_Technician_Assignment');
+            names.add('AssetCare_Repair_Management');
         }
         System.runAs(new User(Id=UserInfo.getUserId())) {
             insert person;
@@ -119,7 +120,8 @@ public with sharing class TechnicianAssignmentServiceTest {
             choices = TechnicianAssignmentService.eligible(ticketId('Spare'));
             Assert.areEqual(1, choices.size());
             Assert.areEqual(1, choices[0].workload);
-            update new Case(Id=first, Status='Closed');
+            update new Case(Id=first, Status='In Repair');
+            update new Case(Id=first, Status='Closed', Repair_Notes__c='Replaced seal and verified operation.');
             Assert.areEqual(2, TechnicianAssignmentService.eligible(ticketId('Spare')).size());
             Test.stopTest();
         }
@@ -229,6 +231,67 @@ public with sharing class TechnicianAssignmentServiceTest {
             Assert.isNull(restored.Assigned_Technician__c);
             Assert.isNull(restored.Assigned_At__c);
             Assert.areEqual(0, TechnicianAssignmentService.recommend(target).workload);
+        }
+    }
+
+    @IsTest
+    static void checksRepairProgressAndFollowUp() {
+        Id target = ticketId('Covered');
+        System.runAs(operator(true)) {
+            TechnicianAssignmentService.confirm(target, techId('A'));
+            Assert.isFalse(Database.update(new Case(Id=target, Status='Closed',
+                Repair_Notes__c='Skipped the repair stage.'), false).isSuccess());
+            Assert.isFalse(Database.update(new Case(Id=target, Repair_Started_At__c=System.now()), false).isSuccess());
+            Assert.isFalse(Database.update(new Case(Id=target, Status='In Repair',
+                Repair_Started_At__c=System.now().addDays(-1)), false).isSuccess());
+        }
+        System.runAs(operator(false)) {
+            Assert.isFalse(Database.update(new Case(Id=target, Status='In Repair'), false).isSuccess());
+        }
+        System.runAs(operator(true)) {
+            Test.startTest();
+            update new Case(Id=target, Status='In Repair');
+            Case started = [SELECT Repair_Started_At__c, Repair_Completed_At__c, OwnerId FROM Case WHERE Id=:target];
+            Assert.isNotNull(started.Repair_Started_At__c);
+            Assert.isNull(started.Repair_Completed_At__c);
+            Assert.isFalse(Database.update(new Case(Id=target, Status='Assigned'), false).isSuccess());
+            Assert.isFalse(Database.update(new Case(Id=target, Status='Closed', Repair_Notes__c='Done'), false).isSuccess());
+            update new Case(Id=target, Repair_Notes__c='Inspected compressor and replaced the seal.');
+            Assert.areEqual(0, [SELECT COUNT() FROM Task WHERE WhatId=:target]);
+            update new Case(Id=target, Status='Closed');
+            Case completed = [SELECT IsClosed, Repair_Started_At__c, Repair_Completed_At__c FROM Case WHERE Id=:target];
+            Assert.isTrue(completed.IsClosed);
+            Assert.areEqual(started.Repair_Started_At__c, completed.Repair_Started_At__c);
+            Assert.isNotNull(completed.Repair_Completed_At__c);
+            Assert.isTrue(completed.Repair_Completed_At__c >= completed.Repair_Started_At__c);
+            Assert.isFalse(Database.update(new Case(Id=target, Status='In Repair'), false).isSuccess());
+            Assert.isFalse(Database.update(new Case(Id=target, Repair_Completed_At__c=null), false).isSuccess());
+            update new Case(Id=target, Subject='Follow-up verified');
+            Test.stopTest();
+            Case saved = [SELECT Repair_Started_At__c, Repair_Completed_At__c FROM Case WHERE Id=:target];
+            Assert.areEqual(started.Repair_Started_At__c, saved.Repair_Started_At__c);
+            Assert.areEqual(completed.Repair_Completed_At__c, saved.Repair_Completed_At__c);
+            List<Task> tasks = [SELECT Subject, OwnerId FROM Task WHERE WhatId=:target];
+            Assert.areEqual(1, tasks.size());
+            Assert.areEqual('Customer repair follow-up', tasks[0].Subject);
+            Assert.areEqual(started.OwnerId, tasks[0].OwnerId);
+        }
+    }
+
+    @IsTest
+    static void preservesCancellationAndAvoidsDuplicateTasks() {
+        System.runAs(operator(true)) {
+            Id target = ticketId('Covered');
+            Id cancelled = ticketId('Other');
+            Id a = techId('A');
+            TechnicianAssignmentService.confirm(target, a);
+            TechnicianAssignmentService.confirm(cancelled, a);
+            update new List<Case>{new Case(Id=target, Status='In Repair'), new Case(Id=cancelled, Status='Cancelled')};
+            insert new Task(Subject='Customer repair follow-up', WhatId=target, Status='Not Started', Priority='Normal');
+            update new Case(Id=target, Status='Closed', Repair_Notes__c='Repaired and tested the motor.');
+            Assert.areEqual(1, [SELECT COUNT() FROM Task WHERE WhatId=:target]);
+            Assert.areEqual(0, [SELECT COUNT() FROM Task WHERE WhatId=:cancelled]);
+            Assert.areEqual(0, TechnicianAssignmentService.recommend(ticketId('Spare')).workload);
         }
     }
 

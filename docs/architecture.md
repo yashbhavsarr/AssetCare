@@ -101,6 +101,12 @@ The desktop screen action uses TechnicianAssignmentController and the existing a
 
 Case feed tracking is enabled. Salesforce's desktop UI API lists the action in CollaborateComposer on both demo Cases. The Equipment Service layout supplies the action. Placement in the Highlights Panel would require Dynamic Actions.
 
+## Phase 4.4 · Repair execution
+
+Manage_Repair_Progress runs in user mode. AssetCare Repair Management grants the Flow, custom permission and field access. Case edit and status permissions remain prerequisites. The Equipment Service layout and Case_Record_Page1 Dynamic Actions expose the action. A before-save Flow rejects supplied timestamps and stamps valid transitions. Validation requires an assignment, the repair sequence and at least 10 trimmed characters of notes to close. Cancellation remains available. Completed repairs cannot reopen.
+
+The after-save Flow checks for an existing Customer repair follow-up task by Case and subject before creating one for the owner. It sends no email. Closed and cancelled Cases release capacity through the existing workload query.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

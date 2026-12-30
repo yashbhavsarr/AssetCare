@@ -30,7 +30,7 @@ Phases 1.2, 2.1 and 3.1 deployed the catalogue, delivery, Asset and Case intake 
 | Case | Assigned_Technician__c (Lookup → Technician__c), Assigned_At__c (DateTime) | The assignment service writes both fields once. Both track history. |
 | Case | Repair_Estimate__c (Currency 12,2), Customer_Approval_Status__c (restricted Picklist), Customer_Approval_Date__c (Date), Approval_Method__c (restricted Picklist), Approval_Notes__c (Long Text Area) | Default Not Requested. Covered repairs use Not Required. Uncovered repairs require a positive estimate, then Pending and Approved or Declined. Record the decision date, Email, Phone or In Person method and evidence notes. |
 | Case | Assignment_Ready_At__c, Assignment_Due_At__c, Assignment_Escalated_At__c (DateTime) | The first two timestamps capture readiness and the original deadline. The third records escalation. All three are system-managed. |
-| Case | Repair_Outcome__c (Long Text Area), No_Parts_Used__c (Checkbox) | Require outcome and either posted usage or explicit no-parts confirmation at closure. |
+| Case | Repair_Started_At__c, Repair_Completed_At__c (DateTime), Repair_Notes__c (Long Text Area) | The system stamps each transition once. Completion requires notes. Parts tracking is planned. |
 
 The Equipment_Service record type uses the AssetCare Service support process. AccountId, ContactId and AssetId are required. Both the Contact and Asset must belong to the selected Account. New is the default status. Closed and Cancelled end the Case.
 
