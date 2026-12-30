@@ -2,7 +2,21 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · Phase 0.9 finalized the V1 architecture and inspected AssetCareDev read-only. The repository contains a Salesforce DX scaffold. Business features are planned.
+**Status** · Phase 1.2 deployed the Product catalogue to AssetCareDev. The remaining lifecycle is planned.
+
+## Product catalogue
+
+System Administrators can edit Item Type, Warranty Months and Stock Quantity in Product Information. The six fictional products use the active Standard Price Book in USD. General user access is deferred to the security phase.
+
+Run the following commands from the repository root. The seed checks currency, rejects duplicate product codes and restores the sample values, including opening stock and prices. Use it only for development fixtures.
+
+```powershell
+sf apex run --file scripts/apex/catalogueCurrency.apex --target-org AssetCareDev
+sf apex run --file scripts/apex/seedCatalogue.apex --target-org AssetCareDev
+sf apex run --file scripts/apex/verifyCatalogue.apex --target-org AssetCareDev
+```
+
+The verification script checks defaults, valid products and validation errors, then rolls back its test records.
 
 ## Planned workflow
 

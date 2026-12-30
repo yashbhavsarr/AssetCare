@@ -15,11 +15,13 @@ The business model is final. Custom API names and types are proposed for impleme
 | Asset | Name, SerialNumber (Text, serial length 80), AccountId, ContactId, Product2Id (references), Quantity (Number), Status (Picklist) | One registered unit with Quantity = 1. Match the sale account and line product. |
 | Case | AccountId, ContactId, AssetId (references), OwnerId (User or queue), Subject (Text), Description (Long Text), Status (Picklist), CaseNumber (Auto Number), CreatedDate, ClosedDate (Date/Time), IsClosed (Checkbox) | Complaint through closure. Match customer and Asset. |
 
-## Proposed fields on standard objects
+## Standard object extensions
+
+Phase 1.2 deployed the Product2 fields below. Other extensions remain proposed.
 
 | Object | API names and types | Constraints |
 | --- | --- | --- |
-| Product2 | Category__c (Picklist, Equipment or Spare Part), Stock_On_Hand__c (Number 18,0) | One warehouse balance per spare part. Whole units, zero minimum. |
+| Product2 | Item_Type__c (restricted Picklist, Equipment or Spare Part), Warranty_Months__c (Number 3,0), Stock_Quantity__c (Number 9,0) | Both numbers default to zero. Equipment requires positive warranty months. Spare parts require zero warranty months. Single-warehouse stock cannot be negative. |
 | Opportunity | Delivery_Confirmed_On__c (Date) | Set only for full delivery of a won sale. Lock delivered quantities and products. |
 | Asset | Sales_Line__c (Lookup → OpportunityLineItem), Serial_Key__c (Text 80, unique, case-insensitive) | Require the exact originating line. Derive the key from trimmed SerialNumber across all products. Reject blanks and duplicates. |
 | Asset | Warranty_Start__c, Warranty_End__c (Date) | One coverage period. Require both dates together, start on or after delivery and end on or after start. No renewals. |

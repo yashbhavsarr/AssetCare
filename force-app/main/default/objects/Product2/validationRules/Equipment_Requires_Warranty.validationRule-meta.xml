@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Equipment_Requires_Warranty</fullName>
+    <active>true</active>
+    <description>Require a positive warranty duration for equipment.</description>
+    <errorConditionFormula>AND(ISPICKVAL(Item_Type__c, "Equipment"), BLANKVALUE(Warranty_Months__c, 0) &lt;= 0)</errorConditionFormula>
+    <errorDisplayField>Warranty_Months__c</errorDisplayField>
+    <errorMessage>Enter at least one warranty month for equipment.</errorMessage>
+</ValidationRule>

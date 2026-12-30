@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Warranty_Months__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Coverage duration in whole months for equipment. Spare parts have zero months.</description>
+    <label>Warranty Months</label>
+    <precision>3</precision>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>
