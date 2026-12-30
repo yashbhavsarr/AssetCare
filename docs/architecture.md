@@ -95,6 +95,12 @@ The private without-sharing workload query counts all non-closed Cases for visib
 
 A single system-mode update writes the two managed assignment fields and the authorized status change. The guard accepts only the exact service write and blocks direct changes, reassignment, unassignment and unassigned progression to Assigned or In Repair. Owner and SLA timestamps are preserved. Existing repair validation rules still apply.
 
+## Phase 4.3 · Assign Technician
+
+The desktop screen action uses TechnicianAssignmentController and the existing assignment permission. A single read-only preview returns the Case summary, eligible technicians and recommendation from the service. Confirmation rechecks eligibility under lock. A rejected selection reloads the preview and requires another confirmation. Success refreshes the Case and closes the action.
+
+Case feed tracking is enabled. Salesforce's desktop UI API lists the action in CollaborateComposer on both demo Cases. The Equipment Service layout supplies the action. Placement in the Highlights Panel would require Dynamic Actions.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

@@ -2,9 +2,28 @@ public with sharing class TechnicianAssignmentService {
     public class AssignmentException extends Exception {}
     private static Case pendingAssignment;
 
+    public static TechnicianAssignmentPreview preview(Id caseId) {
+        Case ticket = readCase(caseId, false);
+        TechnicianAssignmentPreview details = new TechnicianAssignmentPreview();
+        details.caseNumber = ticket.CaseNumber;
+        details.subject = ticket.Subject;
+        details.status = ticket.Status;
+        details.warrantyEligibility = ticket.Warranty_Eligibility__c;
+        details.specialization = ticket.Asset?.Product2?.Family;
+        details.blocker = blockerFor(ticket);
+        details.candidates = new List<TechnicianCandidate>();
+        if (details.blocker == null) {
+            details.candidates = candidatesFor(details.specialization);
+            details.recommendedId = bestCandidate(details.candidates)?.technicianId;
+        }
+        return details;
+    }
+
     public static List<TechnicianCandidate> eligible(Id caseId) {
-        Case ticket = loadCase(caseId, false);
-        String family = ticket.Asset.Product2.Family;
+        return candidatesFor(loadCase(caseId, false).Asset.Product2.Family);
+    }
+
+    private static List<TechnicianCandidate> candidatesFor(String family) {
         try {
             List<Technician__c> technicians = [
                 SELECT Id, Name, Technician_Code__c, Specialization__c, Max_Concurrent_Cases__c
@@ -19,9 +38,13 @@ public with sharing class TechnicianAssignmentService {
     }
 
     public static TechnicianCandidate recommend(Id caseId) {
+        return bestCandidate(eligible(caseId));
+    }
+
+    private static TechnicianCandidate bestCandidate(List<TechnicianCandidate> candidates) {
         TechnicianCandidate best;
         // Preserve code order on equal ratios and avoid rounding near ties.
-        for (TechnicianCandidate candidate : eligible(caseId)) {
+        for (TechnicianCandidate candidate : candidates) {
             if (best == null || candidate.workload * best.capacity < best.workload * candidate.capacity) {
                 best = candidate;
             }
@@ -56,6 +79,15 @@ public with sharing class TechnicianAssignmentService {
     }
 
     private static Case loadCase(Id caseId, Boolean lockCase) {
+        Case ticket = readCase(caseId, lockCase);
+        String blocker = blockerFor(ticket);
+        if (blocker != null) {
+            throw new AssignmentException(blocker);
+        }
+        return ticket;
+    }
+
+    private static Case readCase(Id caseId, Boolean lockCase) {
         if (!FeatureManagement.checkPermission('Assign_AssetCare_Technician')) {
             throw new AssignmentException('Ask an administrator for AssetCare Technician Assignment access.');
         }
@@ -67,7 +99,7 @@ public with sharing class TechnicianAssignmentService {
         }
         List<Case> tickets;
         try {
-            String query = 'SELECT Id, Status, RecordType.DeveloperName, Asset.Product2.Family, ' +
+            String query = 'SELECT Id, CaseNumber, Subject, Status, RecordType.DeveloperName, Asset.Product2.Family, ' +
                 'Assigned_Technician__c, Assigned_At__c, Warranty_Eligibility__c, Customer_Approval_Status__c, ' +
                 'Repair_Estimate__c, Customer_Approval_Date__c, Approval_Method__c, Approval_Notes__c ' +
                 'FROM Case WHERE Id = :caseId';
@@ -88,21 +120,24 @@ public with sharing class TechnicianAssignmentService {
         if (access.isEmpty() || !access[0].HasEditAccess) {
             throw new AssignmentException('You need edit access to this case.');
         }
-        Case ticket = tickets[0];
+        return tickets[0];
+    }
+
+    private static String blockerFor(Case ticket) {
         if (ticket.Assigned_Technician__c != null || ticket.Assigned_At__c != null) {
-            throw new AssignmentException('This case already has an assignment. Reassignment is unavailable.');
+            return 'This case already has an assignment. Reassignment is unavailable.';
         }
         if (ticket.RecordType == null || ticket.RecordType.DeveloperName != 'Equipment_Service' ||
             ticket.Status != 'Ready for Assignment') {
-            throw new AssignmentException('Select an Equipment Service case that is Ready for Assignment.');
+            return 'Select an Equipment Service case that is Ready for Assignment.';
         }
         if (!authorizedRepair(ticket)) {
-            throw new AssignmentException('Complete repair authorization before assigning a technician.');
+            return 'Complete repair authorization before assigning a technician.';
         }
         if (ticket.Asset == null || ticket.Asset.Product2 == null || String.isBlank(ticket.Asset.Product2.Family)) {
-            throw new AssignmentException('Set the equipment product family before assignment.');
+            return 'Set the equipment product family before assignment.';
         }
-        return ticket;
+        return null;
     }
 
     @TestVisible

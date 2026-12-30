@@ -1,6 +1,6 @@
 @IsTest(SeeAllData=false)
-private with sharing class TechnicianAssignmentServiceTest {
-    private static User operator(Boolean canAssign) {
+public with sharing class TechnicianAssignmentServiceTest {
+    public static User operator(Boolean canAssign) {
         User person = new User(
             Username='tech.' + System.now().getTime() + '.' + Crypto.getRandomInteger() + '@example.invalid',
             Email='tech@example.invalid', Alias='tech', LastName='Assignment operator',
@@ -29,6 +29,10 @@ private with sharing class TechnicianAssignmentServiceTest {
 
     @TestSetup
     static void setup() {
+        createFixtures();
+    }
+
+    public static void createFixtures() {
         System.runAs(operator(true)) {
             Account customer = new Account(Name='Assignment customer');
             insert customer;

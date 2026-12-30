@@ -1,0 +1,74 @@
+<template>
+    <lightning-quick-action-panel header="Assign Technician">
+        <template lwc:if={loading}>
+            <div class="slds-is-relative slds-p-vertical_xx-large">
+                <lightning-spinner alternative-text="Loading technicians" size="small"></lightning-spinner>
+            </div>
+        </template>
+        <template lwc:if={error}>
+            <div role="alert" class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium">
+                {error}
+            </div>
+        </template>
+        <template lwc:if={details}>
+            <h2 class="slds-text-heading_small">Case {details.caseNumber} · {details.subject}</h2>
+            <dl class="slds-grid slds-wrap slds-m-vertical_medium">
+                <div class="slds-size_1-of-2 slds-p-bottom_small">
+                    <dt class="slds-text-title">Status</dt>
+                    <dd>{details.status}</dd>
+                </div>
+                <div class="slds-size_1-of-2">
+                    <dt class="slds-text-title">Warranty eligibility</dt>
+                    <dd>{details.warrantyEligibility}</dd>
+                </div>
+                <div class="slds-size_1-of-1">
+                    <dt class="slds-text-title">Required specialization</dt>
+                    <dd>{details.specialization}</dd>
+                </div>
+            </dl>
+            <template lwc:if={details.blocker}>
+                <p role="status" class="slds-box slds-theme_shade">{details.blocker}</p>
+            </template>
+            <template lwc:elseif={hasCandidates}>
+                <fieldset class="slds-form-element">
+                    <legend class="slds-form-element__legend slds-form-element__label">Select a technician</legend>
+                    <template for:each={rows} for:item="row">
+                        <div key={row.technicianId} class="slds-box slds-m-top_small">
+                            <span class="slds-radio">
+                                <input type="radio" name="technician" id={row.technicianId} value={row.technicianId}
+                                    checked={row.selected} onchange={select} disabled={saving} />
+                                <label class="slds-radio__label" for={row.technicianId}>
+                                    <span class="slds-radio_faux"></span>
+                                    <span class="slds-form-element__label">{row.name} · {row.code}</span>
+                                    <template lwc:if={row.recommended}>
+                                        <span class="slds-badge slds-theme_success">Recommended</span>
+                                    </template>
+                                </label>
+                            </span>
+                            <div class="slds-m-left_large slds-m-top_x-small">
+                                <p class="slds-text-body_small slds-m-bottom_x-small">
+                                    {row.workload} of {row.capacity} cases · {row.utilization}%
+                                </p>
+                                <lightning-progress-bar value={row.utilization} size="small"
+                                    aria-label="Capacity utilization"></lightning-progress-bar>
+                            </div>
+                        </div>
+                    </template>
+                </fieldset>
+            </template>
+            <template lwc:else>
+                <p role="status" class="slds-box slds-theme_shade">No eligible technicians have available capacity.</p>
+            </template>
+        </template>
+        <div slot="footer">
+            <lightning-button label="Cancel" disabled={saving} onclick={close}></lightning-button>
+            <template lwc:if={hasCandidates}>
+                <lightning-button data-confirm class="slds-m-left_small" variant="brand" label="Confirm Assignment"
+                    disabled={disabled} onclick={handleConfirm}></lightning-button>
+            </template>
+        </div>
+        <template lwc:if={saving}>
+            <lightning-spinner alternative-text="Assigning technician" size="small"></lightning-spinner>
+        </template>
+    </lightning-quick-action-panel>
+</template>
