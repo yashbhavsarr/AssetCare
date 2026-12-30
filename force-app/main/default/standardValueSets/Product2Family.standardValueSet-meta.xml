@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>None</fullName>
+        <default>false</default>
+        <label>None</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Air Compressors</fullName>
+        <default>false</default>
+        <label>Air Compressors</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Industrial Pumps</fullName>
+        <default>false</default>
+        <label>Industrial Pumps</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Power Generators</fullName>
+        <default>false</default>
+        <label>Power Generators</label>
+    </standardValue>
+</StandardValueSet>

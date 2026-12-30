@@ -83,6 +83,10 @@ Case_Assignment_SLA_Escalation runs at 9 AM America/Los_Angeles. Salesforce requ
 
 The two demo Cases were backfilled at 2026-12-30 21:38:37 UTC using the current time in Salesforce. This is a demo baseline. The API tests verified the deadline, overdue selection and task lookup separately. The scheduled execution remains unobserved.
 
+## Phase 4.1 · Technician directory
+
+Technician__c uses private sharing and a unique, case-insensitive external code. System Administrators can create, read and edit directory records. The Case lookup preserves the existing owner and restricts deletion of referenced technicians. Case history tracks the lookup and assignment time. Assignment logic will use the equipment family, availability and capacity in a later phase.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

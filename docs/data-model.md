@@ -8,7 +8,7 @@ The business model is final. Custom API names and types are proposed for impleme
 | --- | --- | --- |
 | Lead | Company, LastName (Text), Status (Picklist), IsConverted (Checkbox), ConvertedAccountId, ConvertedContactId, ConvertedOpportunityId (references) | Preserve conversion links. |
 | Account, Contact | Account.Name, Contact.LastName (Text), Contact.AccountId (Lookup → Account) | Customer and contact. |
-| Product2 | Name, ProductCode (Text), IsActive (Checkbox) | Shared equipment and spare parts catalogue. |
+| Product2 | Name, ProductCode (Text), Family (Picklist), IsActive (Checkbox) | Equipment families match technician specializations. |
 | Pricebook2, PricebookEntry | Pricebook2.Name (Text), PricebookEntry.Pricebook2Id, Product2Id (references), UnitPrice (Currency), IsActive (Checkbox) | Price each product in a price book. |
 | Opportunity | Name (Text), AccountId, Pricebook2Id (references), StageName (Picklist), IsWon, HasOpportunityLineItem (Checkboxes), CloseDate (Date) | A won sale requires at least one product. |
 | OpportunityLineItem | OpportunityId, PricebookEntryId, Product2Id (references), Quantity (Number, scale 2), UnitPrice (Currency) | Only products classified as Equipment in positive whole units. Prices use USD. |
@@ -27,18 +27,18 @@ Phases 1.2, 2.1 and 3.1 deployed the catalogue, delivery, Asset and Case intake 
 | Asset | Warranty_Start_Date__c, Warranty_End_Date__c (Date), Warranty_Status__c (Formula, Text) | Expiry must follow start when both dates exist. Missing either date yields Not Registered. Before start the status is Not Started. From start through the day before expiry it is Active. On and after expiry it is Expired. |
 | Case | Reported_On__c (Date, defaults to TODAY()), Fault_Category__c (restricted Picklist, Unknown, Manufacturing Defect, Accidental Damage, Misuse, Normal Wear) | Equipment Service requires a report date on or before today. Fault Category defaults to Unknown. |
 | Case | Warranty_Eligibility__c (restricted Picklist, Pending Review, Covered, Not Covered), Warranty_Reason__c (Text 255) | The before-save Flow derives both values from the report date, warranty dates and fault. Pending Review is the default. The layout displays both fields as read-only. |
-| Case | Technician__c (proposed Lookup → Technician__c), Verified_On__c (proposed Date) | Record verification before assignment. Require an active technician for repair. |
+| Case | Assigned_Technician__c (Lookup → Technician__c), Assigned_At__c (DateTime) | Both fields track history. Assignment automation is planned. |
 | Case | Repair_Estimate__c (Currency 12,2), Customer_Approval_Status__c (restricted Picklist), Customer_Approval_Date__c (Date), Approval_Method__c (restricted Picklist), Approval_Notes__c (Long Text Area) | Default Not Requested. Covered repairs use Not Required. Uncovered repairs require a positive estimate, then Pending and Approved or Declined. Record the decision date, Email, Phone or In Person method and evidence notes. |
 | Case | Assignment_Ready_At__c, Assignment_Due_At__c, Assignment_Escalated_At__c (DateTime) | The first two timestamps capture readiness and the original deadline. The third records escalation. All three are system-managed. |
 | Case | Repair_Outcome__c (Long Text Area), No_Parts_Used__c (Checkbox) | Require outcome and either posted usage or explicit no-parts confirmation at closure. |
 
 The Equipment_Service record type uses the AssetCare Service support process. AccountId, ContactId and AssetId are required. Both the Contact and Asset must belong to the selected Account. New is the default status. Closed and Cancelled end the Case.
 
-## Proposed custom objects
+## Custom objects
 
 | Object | Fields | Constraints |
 | --- | --- | --- |
-| Technician__c | Name (Text), Active__c (Checkbox) | Service directory. One technician can serve many Cases. No login required. |
+| Technician__c | Name (Text), Technician_Code__c (Text 20, unique external ID), Specialization__c (required restricted Picklist), Active__c and Available__c (Checkbox, default true), Max_Concurrent_Cases__c (Number 2,0, default 3) | Deployed. Capacity must be 1–10. One technician can serve many Cases without a login. |
 | Spare_Part_Usage__c | Name (Auto Number), Case__c (Lookup → Case), Part__c (Lookup → Product2), Quantity__c (Number 18,0), Used_On__c (Date), Consumption_Key__c (Text 80, unique) | Require an open, repair-authorized Case, active spare part and positive quantity. Reuse the same key for retries. Separate legitimate uses get distinct keys. |
 
 One sales line can produce many Assets. Each Asset can have many Cases. Each Case can have many usage entries. Preserve referenced sales lines and posted usage for audit.

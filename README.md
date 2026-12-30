@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 3.4 adds assignment deadlines and overdue monitoring after repair authorization.
+**Status** · AssetCareDev uses single-currency USD. Phase 4.1 adds the technician directory and Case assignment fields.
 
 ## Product catalogue
 
@@ -75,6 +75,12 @@ For an expiry check, use an isolated Asset whose warranty has already expired. A
 Assign **AssetCare Repair Authorization** to authorized operators with Run Flows, Equipment Service record type access and Case edit access. Open **Cases → Manage Repair Authorization**. Confirm covered repairs directly. For uncovered repairs, submit a positive estimate and reopen the action to record the customer decision, date, method and notes. Pending Review requires investigation. The action sends no messages.
 
 Check **Details → Assignment SLA** on Cases 00001053 and 00001054. The demo backfill used the current time, not historical readiness. High and Medium deadlines are 24 and 48 hours later. Low priority allows 72 hours. After the first 9 AM Pacific run at or beyond the deadline, check **Related → Activities** for one high-priority **Overdue technician assignment** task and confirm the escalation timestamp. The Case stays Ready for Assignment.
+
+## Technicians
+
+Open **AssetCare → Technicians → All** to view five fictional records. To restore the sample values on develop, run `./scripts/seedTechnicians.ps1` from the repository root. It upserts by technician code in AssetCareDev and resets the sample availability and capacities.
+
+AC-100, IP-200 and PG-500 use Air Compressors, Industrial Pumps and Power Generators respectively. The Equipment Service layout includes Technician Assignment. Assignment and timestamp automation are planned.
 
 ## Business workflow
 

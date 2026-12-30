@@ -23,6 +23,7 @@
     <tabs>standard-Asset</tabs>
     <tabs>standard-Task</tabs>
     <tabs>standard-Case</tabs>
+    <tabs>Technician__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
     <uiType>Lightning</uiType>

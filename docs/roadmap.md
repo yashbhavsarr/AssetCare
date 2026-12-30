@@ -18,7 +18,8 @@ Phases 0.8 and 0.9 cover documentation and read-only verification. Implementatio
 | 3.3A · Guided complaint registration | Launch Register Complaint from an Asset. Verify customer-specific contacts, required inputs and saved Case number and eligibility. Preserve demo Assets and remove test Cases. |
 | 3.3B · Repair authorization | Verify covered authorization, investigation blocking, positive estimates, decision evidence and locked approvals. |
 | 3.4 · Assignment SLA | Verify 24, 48 and 72 hour deadlines, a 9 AM daily check, one overdue owner task and unchanged Case status. |
-| 4 · Technician assignment | Assign an active technician without a new license. |
+| 4.1 · Technician data model | Verify five directory records, equipment families, capacity validation, Case history and navigation. |
+| 4.2 · Technician assignment | Assign an active, available technician with matching specialization and spare capacity. |
 | 5 · Repair and closure | Post parts usage once per event. Test concurrent stock requests, retries and rollback. Reject negative balances and incomplete closure. Close with parts or explicit no-parts confirmation. |
 | 6 · Analytics and validation | Reconcile case counts, coverage, resolution times and usage totals. Pass lifecycle, access, bulk and limit checks. |
 
