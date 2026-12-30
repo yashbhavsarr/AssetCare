@@ -19,9 +19,19 @@ OpportunityLineItem validation checks Product2.Item_Type__c and whole positive Q
 
 ## Phase 2.1 · Delivery and Asset schema
 
-AssetCareDev accepted both sales lookups, including Sales_Line__c → OpportunityLineItem. The 80-character Serial_Key__c is unique without case sensitivity. Uniqueness applies to populated keys. Phase 2.2 must normalize serials, reject blanks and verify the sale, line, account and product match.
+AssetCareDev accepted both sales lookups, including Sales_Line__c → OpportunityLineItem. The 80-character Serial_Key__c is unique without case sensitivity. The Asset trigger requires a serial and recomputes the key from the trimmed uppercase value.
 
 The administrator layouts show delivery status, delivery date and serial key as read-only. Layout settings restrict page edits. Administrator API access remains writable for stored fields. The warranty formula is read-only and evaluates TODAY() against an inclusive start and exclusive expiry. Missing dates return Not Registered.
+
+## Phase 2.2 · Delivery service and security
+
+The sharing-aware service requires Confirm_Asset_Delivery, Opportunity edit rights including record access, Asset create permission and create access to the standard fields it writes. User-mode queries enforce read access to the sale, lines and catalogue. The AssetCare Delivery permission set grants the custom permission, service and DTO class access, and read access to the needed custom fields. It grants no object permissions.
+
+The service locks the Opportunity before checking Closed Won and Pending or blank status. It reads all lines and derives the customer, products, quantities and warranty terms from the sale. One transaction covers up to 200 units. Duplicate keys in the request fail validation. The database unique index resolves collisions with existing or concurrent registrations. A savepoint rolls back both writes on failure.
+
+System-mode DML permits controlled writes to the sales lookups, warranty snapshot, serial key and delivery fields without granting operators direct edit access to them. The guard checks the pending service writes. Its without-sharing parent lookup checks delivered state even for callers lacking parent visibility. It returns no records. Line changes acquire the same Opportunity lock as confirmation.
+
+Delivery locks the sale's account, stage, close date and delivery fields. It blocks additions, changes and deletions of sales lines and protects registered Asset identity, sales references and warranty dates. V1 excludes partial delivery, corrections, returns and registration deletion. The service has no UI endpoint.
 
 ## Implementation decisions
 

@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 2.1 adds the delivery and Asset data model to the catalogue and sales rules. Delivery automation and service features are planned.
+**Status** · AssetCareDev uses single-currency USD. Phase 2.2 adds Apex delivery confirmation to the catalogue, sales and Asset model. The delivery UI and service workflows are planned.
 
 ## Product catalogue
 
@@ -33,7 +33,15 @@ Open AssetCare → Opportunities → ABC Textiles - Equipment Purchase → Relat
 
 The Opportunity Delivery section shows status and date. Delivered requires Closed Won and a delivery date. The Asset layout shows the originating opportunity and sales line, serial key and warranty coverage. Delivery fields and the serial key are read-only on these layouts.
 
-Warranty coverage starts on the start date and expires on the end date. Missing either date displays Not Registered. Phase 2.2 will handle delivery confirmation, serial normalization and Asset creation.
+Warranty coverage starts on delivery and expires on the end date. Missing either date displays Not Registered.
+
+For authorized operators, assign **AssetCare Delivery** in Setup → Permission Sets → Manage Assignments. The operator also needs standard access to the sale, products and Asset creation. See [security boundaries](docs/architecture.md) for details.
+
+Apex callers use `AssetDeliveryService.confirm(request)` with an `AssetDeliveryRequest` containing `opportunityId`, `deliveryDate` and `lines`. Each `AssetDeliveryLine` contains `lineId` and `serialNumbers`. Submit every line together, up to 200 units. The result includes the sale ID, date and created Asset IDs. The demo stays open for later testing.
+
+```powershell
+sf apex run test --tests AssetDeliveryServiceTest --tests AssetDeliveryGuardTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
+```
 
 ## Business workflow
 

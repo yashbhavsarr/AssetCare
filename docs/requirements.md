@@ -3,7 +3,7 @@
 | Actor | Required workflow |
 | --- | --- |
 | Sales representative | Maintain equipment and spare parts in Product2. Convert a Lead to Account, Contact and Opportunity. Add only equipment in positive whole quantities. Closed Won requires at least one product and creates no Assets. |
-| Registration staff | Confirm full delivery of the won sale before creating Assets. Register exactly one Asset per equipment unit with a globally unique serial and its originating line. Reject partial deliveries. |
+| Registration staff | Confirm full delivery of a won sale in one transaction of at most 200 units. Register exactly one Asset per equipment unit with a globally unique serial and its originating line. Reject partial deliveries, corrections and returns. |
 | Registration staff | Activate one warranty period on the Asset. Coverage includes the start date and excludes the expiry date. Renewals are excluded. |
 | Service agent | Open a Case for the customer and Asset. Record the coverage decision and reason. For uncovered repairs, record the estimate and customer approval before work or parts consumption. |
 | Coordinator | Assign an active Technician__c record to the verified Case. Keep service ownership with a licensed user or queue. |
