@@ -144,6 +144,14 @@ The audit found read/write sharing for Account, Contact, Opportunity, Asset and 
 
 The three screen flows use user mode. Record-triggered and scheduled flows run in system context for managed fields and Tasks. Apex controllers and services enforce sharing, user-mode reads, custom permissions and record edit checks. Privileged reads cover global workload, posted usage totals and integrity guards. The isolated access tests use Minimum Access users with one group each.
 
+## Phase 7 · Operations reporting
+
+The seven reports use native Opportunity, AssetWithProduct, CaseList and ProductList types. All dates are included. Sales Performance counts delivered opportunities once. Asset Warranty Overview requires an originating sale. Service reports filter to Equipment Service. Technician Workload counts open assigned Cases, so an empty report means no visible active assignments. Assignment SLA Performance shows readiness, deadline, assignment and escalation timestamps for comparison. Spare Parts Inventory includes active parts only. Repair Financial Summary separates parts costs from authorized charges.
+
+Both folders have restricted access. In Reports and Dashboards, use each folder’s Share action to grant Viewer access only to authorized users or groups. Check Run Reports and dashboard access and verify the source records and fields for each viewer. AssetCare Operations runs as the logged-in user. Refresh it after changes. Keep the viewer setting when editing.
+
+The administrator snapshot showed one delivered sale worth USD 215,000, three active warranties, two closed Cases and zero open assignments. Both assignments preceded their deadlines. Three active parts held 47 units. Parts cost USD 10,450 and authorized charges totaled USD 1,200. Charges are not collected revenue.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

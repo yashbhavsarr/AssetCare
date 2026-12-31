@@ -28,6 +28,6 @@ Phases 0.8 and 0.9 cover documentation and read-only verification. Implementatio
 | 5.4 · Repair costs | Reconcile posted totals, test rollback and authorization-based charges, and backfill existing repairs without stock or status changes. |
 | 5.5 · Low stock | Verify threshold crossings, one open Task per part, repeat alerts after replenishment and equipment exclusion. |
 | 6 · Security and access | Verify the four operator groups, protected fields, private technician sharing and cross-role denials. |
-| 7 · Analytics and validation | Reconcile case counts, coverage, resolution times and usage totals. Pass lifecycle, access, bulk and limit checks. |
+| 7 · Reports and dashboards | Reconcile seven reports with sales, warranties, case counts, workload, assignment deadlines, inventory and costs. Verify viewer-context dashboard access. |
 
 Review [architecture checks](architecture.md) at each phase.

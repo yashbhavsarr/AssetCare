@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 6 adds four [operator permission set groups](docs/architecture.md#phase-6--operator-access). Demo reorder levels are 3 motors, 5 filters and 3 valves. Run `sf apex run --file scripts/apex/verifyLowStock.apex --target-org AssetCareDev` as the assigned consumption operator for rollback checks.
+**Status** · AssetCareDev uses single-currency USD. Phase 7 adds seven reports and the AssetCare Operations dashboard. Phase 6 adds four [operator permission set groups](docs/architecture.md#phase-6--operator-access). Demo reorder levels are 3 motors, 5 filters and 3 valves. Run `sf apex run --file scripts/apex/verifyLowStock.apex --target-org AssetCareDev` as the assigned consumption operator for rollback checks.
 
 ## Product catalogue
 
@@ -104,6 +104,10 @@ Assign **AssetCare Spare Part Consumption** to operators with Case edit access a
 ## Record spare parts usage
 
 Assign AssetCare Spare Part Consumption to the operator. Open an assigned Equipment Service Case in In Repair on desktop and select **Record Spare Parts Usage** in the highlights panel. Search SP-002 and enter 2, then search SP-003 and enter 1. Check the $2,700.00 total and cancel on demo Cases. On a disposable repair, confirm once and check the usage related list and stock reductions. After a lost response, check usage or choose **Retry Same Request**.
+
+## Reports and dashboards
+
+Open **Dashboards → AssetCare Dashboards → AssetCare Operations** and select Refresh. The dashboard runs as the logged-in viewer. Open **Reports → AssetCare Reports** for details. Customer charges are authorized amounts and exclude payment tracking. See [report scope and folder sharing](docs/architecture.md#phase-7--operations-reporting).
 
 ## Business workflow
 
