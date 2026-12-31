@@ -1,6 +1,6 @@
 @IsTest(SeeAllData=false)
-private with sharing class SparePartConsumptionServiceTest {
-    private static User consumer() {
+public with sharing class SparePartConsumptionServiceTest {
+    public static User consumer() {
         User operator = TechnicianAssignmentServiceTest.operator(true);
         System.runAs(new User(Id=UserInfo.getUserId())) {
             insert new PermissionSetAssignment(AssigneeId=operator.Id,
@@ -16,6 +16,10 @@ private with sharing class SparePartConsumptionServiceTest {
 
     @TestSetup
     static void setup() {
+        createFixtures();
+    }
+
+    public static void createFixtures() {
         TechnicianAssignmentServiceTest.createFixtures();
         System.runAs(consumer()) {
             Id technician = [SELECT Id FROM Technician__c WHERE Technician_Code__c='A'].Id;

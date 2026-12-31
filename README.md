@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phases 5.1 and 5.2 add spare parts usage and atomic stock deductions.
+**Status** · AssetCareDev uses single-currency USD. Phase 5.3 adds the Record Spare Parts Usage action.
 
 ## Product catalogue
 
@@ -100,6 +100,10 @@ On a separate assigned test Case, select **Start Repair**, then reopen the actio
 ## Spare parts
 
 Assign **AssetCare Spare Part Consumption** to operators with Case edit access and catalogue and price book read access. Use `SparePartConsumptionService.preview(caseId)` for available parts and `consume(caseId, requestId, lines)` to post up to 200 SparePartLine inputs. Each line supplies productId and quantity. Reuse the same request ID on retry. The service returns usage IDs. Check **Related → Spare Part Usages** on the Case. V1 excludes corrections and returns.
+
+## Record spare parts usage
+
+Assign AssetCare Spare Part Consumption to the operator. Open an assigned Equipment Service Case in In Repair on desktop and select **Record Spare Parts Usage** in the highlights panel. Search SP-002 and enter 2, then search SP-003 and enter 1. Check the $2,700.00 total and cancel on demo Cases. On a disposable repair, confirm once and check the usage related list and stock reductions. After a lost response, check usage or choose **Retry Same Request**.
 
 ## Business workflow
 

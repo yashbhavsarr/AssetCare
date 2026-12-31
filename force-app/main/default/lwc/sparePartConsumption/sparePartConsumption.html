@@ -1,0 +1,61 @@
+<template>
+    <lightning-quick-action-panel header="Record Spare Parts Usage">
+        <template lwc:if={ticket.data}>
+            <h2 class="slds-text-heading_small">Case {caseNumber} · {subject}</h2>
+            <p class="slds-m-bottom_small">Repair status: {status}</p>
+        </template>
+        <template lwc:if={ticket.error}>
+            <p role="alert">Unable to read the Case. Check your access.</p>
+        </template>
+        <template lwc:if={loading}>
+            <div class="slds-is-relative slds-p-vertical_xx-large">
+                <lightning-spinner alternative-text="Loading spare parts" size="small"></lightning-spinner>
+            </div>
+        </template>
+        <template lwc:if={error}>
+            <p role="alert" class="slds-text-color_error slds-m-bottom_small">{error}</p>
+        </template>
+        <template lwc:if={parts.length}>
+            <lightning-input type="search" label="Search by part name or code" value={search} onchange={filter}>
+            </lightning-input>
+            <template for:each={visibleParts} for:item="part">
+                <div key={part.productId} class="slds-grid slds-grid_vertical-align-center slds-border_bottom slds-p-vertical_small">
+                    <div class="slds-grow">
+                        <p class="slds-text-title_bold">{part.name} · {part.code}</p>
+                        <p>{part.stock} available · {part.price} each</p>
+                        <template lwc:if={part.invalid}>
+                            <p role="alert" class="slds-text-color_error">{part.message}</p>
+                        </template>
+                    </div>
+                    <lightning-input class="slds-size_1-of-4" type="number" label="Quantity" data-product={part.productId}
+                        min="1" max={part.stock} step="1" value={part.value} disabled={locked} onchange={changeQuantity}>
+                    </lightning-input>
+                </div>
+            </template>
+            <template lwc:if={noMatches}><p class="slds-p-vertical_small">No matching parts.</p></template>
+            <template lwc:if={selected.length}>
+                <section class="slds-box slds-theme_shade slds-m-top_medium">
+                    <h3 class="slds-text-title_bold">Selected parts</h3>
+                    <template for:each={selected} for:item="part">
+                        <p key={part.productId}>{part.name} · {part.value} × {part.price}</p>
+                    </template>
+                    <template lwc:if={invalid}>
+                        <p role="alert" class="slds-text-color_error">Correct the selected quantities before confirming.</p>
+                    </template>
+                    <template lwc:else>
+                        <p class="slds-text-heading_small" aria-live="polite">Total {total}</p>
+                    </template>
+                </section>
+            </template>
+        </template>
+        <template lwc:elseif={empty}><p>No active, priced spare parts are in stock.</p></template>
+        <div slot="footer">
+            <lightning-button label="Cancel" disabled={saving} onclick={close}></lightning-button>
+            <lightning-button data-confirm class="slds-m-left_small" variant="brand" label={buttonLabel}
+                disabled={disabled} onclick={submit}></lightning-button>
+        </div>
+        <template lwc:if={saving}>
+            <lightning-spinner alternative-text="Recording parts" size="small"></lightning-spinner>
+        </template>
+    </lightning-quick-action-panel>
+</template>

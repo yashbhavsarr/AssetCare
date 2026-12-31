@@ -19,6 +19,9 @@
                             <value>Case.Manage_Repair_Progress</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>Case.Record_Spare_Parts_Usage</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>Case.Manage_Repair_Authorization</value>
                         </valueListItems>
                         <valueListItems>

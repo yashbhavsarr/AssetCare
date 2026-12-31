@@ -113,6 +113,10 @@ The service checks Consume_AssetCare_Spare_Parts, Case edit access and usage cre
 
 The service locks the repair Case and products, combines repeated product lines and checks stock. Each trimmed uppercase request ID reserves a unique first key ending in :1. A retry cannot post a second batch, even with different products. A savepoint rolls back usage and balances together. Triggers reject direct usage writes and protect referenced products from deletion. V1 accepts up to 200 input lines per request.
 
+## Phase 5.3 · Consumption action
+
+The Case screen action supports multi-part selection and explicit confirmation in one transaction. The controller delegates authorization, pricing and stock checks to the existing Apex service. The LWC retains the exact request in browser session storage per user and Case until a definitive response. A retry uses the same ID. Success notifies Lightning Data Service and dispatches RefreshView for the related list.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.
