@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 5.5 adds low-stock alerts. Demo reorder levels are 3 motors, 5 filters and 3 valves. Run the rollback checks with `sf apex run --file scripts/apex/verifyLowStock.apex --target-org AssetCareDev` as the assigned consumption operator.
+**Status** · AssetCareDev uses single-currency USD. Phase 6 adds four [operator permission set groups](docs/architecture.md#phase-6--operator-access). Demo reorder levels are 3 motors, 5 filters and 3 valves. Run `sf apex run --file scripts/apex/verifyLowStock.apex --target-org AssetCareDev` as the assigned consumption operator for rollback checks.
 
 ## Product catalogue
 
@@ -35,7 +35,7 @@ The Opportunity Delivery section shows status and date. Delivered requires Close
 
 Warranty coverage starts on delivery and expires on the end date. Missing either date displays Not Registered.
 
-For authorized operators, assign **AssetCare Delivery** in Setup → Permission Sets → Manage Assignments. The operator also needs standard access to the sale, products and Asset creation. See [security boundaries](docs/architecture.md) for details.
+Assign **AssetCare Sales Operator** through Permission Set Groups. It includes AssetCare Delivery and the necessary sales and Asset permissions. See [operator access](docs/architecture.md#phase-6--operator-access).
 
 In desktop Lightning Experience, open an Opportunity and select **Confirm Delivery** from the action menu. The action requires the Opportunity Layout. If a custom record page uses Dynamic Actions, add Confirm Delivery to its highlights panel. The Salesforce mobile app does not support this LWC action.
 

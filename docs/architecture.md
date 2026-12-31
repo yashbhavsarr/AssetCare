@@ -125,6 +125,25 @@ The Case lookup precludes a native roll-up. The consumption service uses its exi
 
 Product_Low_Stock_Alert runs after a stock reduction crosses the threshold on an active spare part. It checks for an open Replenish spare part Task linked by WhatId. The first consumption permission assignment by assignee ID receives the Task if active. Otherwise the AssetCare Inventory queue receives it. Configure queue members in Setup. Replenish above the threshold and close the Task to allow another alert.
 
+## Phase 6 · Operator access
+
+Assign the matching permission set group to an existing Salesforce user with a Minimum Access baseline. Groups add permissions to existing grants. Review profile and direct assignments for overlapping access before assigning.
+
+| Group | Responsibilities | Reused permission sets |
+| --- | --- | --- |
+| AssetCare Sales Operator | Manage leads, customers, sales lines and delivery. Create registered Assets. | Delivery |
+| AssetCare Service Coordinator | Register complaints, authorize repairs and assign technicians. | Repair Authorization, Technician Assignment |
+| AssetCare Repair Operator | Start, document and close assigned repairs. | Repair Management |
+| AssetCare Inventory Operator | Post usage on in-repair Cases and handle replenishment Tasks. | Spare Part Consumption |
+
+In Setup → Permission Set Groups, select the group, confirm Updated status, then use Manage Assignments → Add Assignments. Check the user's record access and Lightning page, layout and app availability. The Equipment Service layout and Case page overrides were configured for administrators. Use the appropriate existing profile assignments for desktop actions.
+
+Technician and usage records are private. Share eligible Technician records read-only with coordinators. Usage visibility follows ownership and sharing. Technicians remain business records without logins. Use existing licensed operators and keep stock adjustments with administrators.
+
+The audit found read/write sharing for Account, Contact, Opportunity, Asset and Product2, read/write with transfer for Lead and Case, and ReadSelect for Pricebook2. Object and field permissions still apply. Inventory requires Case edit access for atomic posting, and both inventory and repair require technician lookup reads. The groups grant neither direct stock writes nor edits to protected totals. Salesforce requires Edit Tasks for lead conversion.
+
+The three screen flows use user mode. Record-triggered and scheduled flows run in system context for managed fields and Tasks. Apex controllers and services enforce sharing, user-mode reads, custom permissions and record edit checks. Privileged reads cover global workload, posted usage totals and integrity guards. The isolated access tests use Minimum Access users with one group each.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

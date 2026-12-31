@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>AssetCare Service Coordinator</label>
+    <permissionSets>AssetCare_Repair_Authorization</permissionSets>
+    <permissionSets>AssetCare_Service_Intake</permissionSets>
+    <permissionSets>AssetCare_Technician_Assignment</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>

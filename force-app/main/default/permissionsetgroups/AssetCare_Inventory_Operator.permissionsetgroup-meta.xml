@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>AssetCare Inventory Operator</label>
+    <permissionSets>AssetCare_Inventory_Access</permissionSets>
+    <permissionSets>AssetCare_Spare_Part_Consumption</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
