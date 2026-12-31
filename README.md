@@ -1,134 +1,233 @@
 # AssetCare — Enterprise Warranty & Service Management System
 
-Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
+**Salesforce Developer Edition · Portfolio release · Fictional customer and equipment data**
 
-**Status** · AssetCareDev uses single-currency USD. Phase 7 adds seven reports and the AssetCare Operations dashboard. Phase 6 adds four [operator permission set groups](docs/architecture.md#phase-6--operator-access). Demo reorder levels are 3 motors, 5 filters and 3 valves. Run `sf apex run --file scripts/apex/verifyLowStock.apex --target-org AssetCareDev` as the assigned consumption operator for rollback checks.
+Vertex Industrial Solutions needs to know which equipment a customer received, whether a reported fault qualifies for warranty coverage, and what a repair cost. A sales line can represent several units, each with its own serial number and service history.
 
-## Product catalogue
+AssetCare links each delivered unit to its original sales line. Service staff start a complaint from that Asset, review coverage, authorize work, assign a technician and record parts against the same Case. Managers can trace a repair from the dashboard back to its source records.
 
-System Administrators can edit Item Type, Warranty Months and Stock Quantity in Product Information. The six fictional products use the active Standard Price Book in USD. General user access is deferred to the security phase.
+[Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Deployment](#deployment) · [QA results](#verified-release-results)
 
-Run the following commands from the repository root. The seed checks currency, rejects duplicate product codes and restores sample prices. It sets opening stock only on new products. Existing balances survive reseeding.
+## Features
+
+| Area | What operators can do |
+| --- | --- |
+| Sales and delivery | Convert a Lead, sell equipment from the Standard Price Book and confirm full delivery. Each unit gets a registered Asset with a unique normalized serial and a warranty snapshot. |
+| Warranty and authorization | Register a complaint with a contact from the Asset’s Account. Evaluate coverage on the reported date. Record an estimate and customer decision for uncovered work. |
+| Assignment and repair | Review technicians by specialization, availability and capacity. Confirm an assignment, start work, save notes and close the repair. Closure releases capacity and creates a follow-up Task. |
+| Inventory | Post multiple parts together. The service snapshots prices, deducts stock and recalculates parts cost. A retry uses the same request ID to prevent repeat deductions. |
+| Reporting | Review sales, warranties, Cases, workload, assignment deadlines, stock and repair finances in seven reports and the eight-component **AssetCare Operations** dashboard. |
+
+## Business workflow
+
+```mermaid
+flowchart TD
+    A[Product catalogue] --> B[Lead conversion]
+    B --> C[Account, Contact and Opportunity]
+    C --> D[Equipment lines and Closed Won]
+    D --> E[Confirm full delivery]
+    E --> F[Register one Asset per unit and start warranty]
+    F --> G[Register complaint on Equipment Service Case]
+    G --> H{Warranty assessment}
+    H -->|Pending review| I[Investigate fault]
+    I --> H
+    H -->|Covered| J[Authorize without customer approval]
+    H -->|Not covered| K[Submit estimate and record decision]
+    K -->|Declined| L[Cancelled]
+    K -->|Approved| M[Ready for Assignment]
+    J --> M
+    M --> N[Assign technician]
+    N --> O[In Repair]
+    O -->|Parts needed| P[Record usage and deduct stock]
+    P --> Q[Complete repair with notes]
+    O -->|No parts needed| Q
+    Q --> R[Closed and follow-up Task]
+    R --> S[Reports and dashboard]
+```
+
+Coverage starts on delivery and ends **before** the expiry date. A manufacturing defect within that period is covered. Accidental damage, misuse and normal wear are excluded. Missing warranty information or an unknown fault within the period requires review.
+
+## Architecture
+
+The Salesforce DX project stores metadata in [force-app](force-app/main/default). It uses standard Salesforce records, validation rules, formulas, Flow, Apex and Lightning Web Components (LWC). Development uses Salesforce CLI, VS Code with Salesforce extensions, GitHub and Jest. The project defaults to API 62.0. Release validation used API 68.0.
+
+```mermaid
+flowchart LR
+    UI[Desktop Lightning record actions] --> SF[User-mode screen Flows]
+    UI --> LW[Delivery, assignment and consumption LWCs]
+    LW --> AC[Apex controllers]
+    AC --> AS[Sharing-aware Apex services]
+    SF --> DB[(Salesforce records)]
+    AS --> DB
+    VR[Validation rules and trigger guards] -->|Enforce writes| DB
+    DB --> RF[Record-triggered Flows]
+    RF --> T[Managed fields and Tasks]
+    SL[Daily SLA Flow] --> T
+    DB --> RP[Native reports]
+    RP --> DA[Viewer-context dashboard]
+```
+
+- **Flow** guides complaint intake, authorization and repair progress. Record-triggered Flows evaluate warranty, stamp milestones and create follow-up or replenishment Tasks. The daily SLA check runs at 9 AM Pacific. High, Medium and Low priorities allow 24, 48 and 72 elapsed hours.
+- **Apex** locks the sale for delivery, the Case and technician for assignment, and the Case and products for consumption. Savepoints protect delivery and inventory transactions. A failed stock update rolls back usage and cost too.
+- **Validation and triggers** protect delivered sales, registered Asset snapshots, assignments, posted usage and stored totals. The inventory alert checks for an existing open replenishment Task before creating another.
+
+## Data model
+
+```mermaid
+erDiagram
+    LEAD }o--o| ACCOUNT : converts_to
+    LEAD }o--o| CONTACT : converts_to
+    LEAD }o--o| OPPORTUNITY : converts_to
+    ACCOUNT ||--o{ CONTACT : has
+    ACCOUNT ||--o{ OPPORTUNITY : has
+    OPPORTUNITY ||--o{ OPPORTUNITYLINEITEM : contains
+    PRICEBOOK2 ||--o{ PRICEBOOKENTRY : lists
+    PRODUCT2 ||--o{ PRICEBOOKENTRY : priced_by
+    PRICEBOOKENTRY ||--o{ OPPORTUNITYLINEITEM : prices
+    OPPORTUNITY ||--o{ ASSET : delivers
+    OPPORTUNITYLINEITEM ||--o{ ASSET : originates
+    PRODUCT2 ||--o{ ASSET : identifies
+    ACCOUNT ||--o{ ASSET : owns
+    ASSET ||--o{ CASE : serviced_on
+    ACCOUNT ||--o{ CASE : requests
+    CONTACT ||--o{ CASE : reports
+    TECHNICIAN__c |o--o{ CASE : assigned_to
+    CASE ||--o{ SPARE_PART_USAGE__c : records
+    PRODUCT2 ||--o{ SPARE_PART_USAGE__c : consumed_as
+```
+
+The diagram shows relationships for registered equipment and Equipment Service Cases. `Product2` holds equipment and spare parts. `Asset.Sales_Line__c` links to the originating Opportunity Product. `Technician__c` records represent people without Salesforce logins. Each `Spare_Part_Usage__c` row links one part to one Case.
+
+**Parts cost** sums posted line totals. **Customer charge** is zero for authorized covered work, the approved estimate for uncovered work, and blank while authorization is outstanding. Charges are not collected revenue.
+
+## Security and access
+
+Assign the appropriate **AssetCare** permission set group to an existing operator through **Setup → Permission Set Groups → Manage Assignments**. Check the user's profile and direct grants first. Permissions are additive.
+
+| Group | Responsibility |
+| --- | --- |
+| Sales Operator | Customer acquisition, sales and delivery |
+| Service Coordinator | Complaint intake, repair authorization and technician assignment |
+| Repair Operator | Repair progress, notes and closure |
+| Inventory Operator | Parts consumption and replenishment Tasks |
+
+Apex checks custom permissions, sharing, object and field access, and record edit rights. Controlled system writes maintain protected fields. Workload and cost calculations include records hidden from the caller. Technician and usage records are private. Share eligible technicians with coordinators. The dashboard runs as the logged-in viewer. Grant access to both reporting folders only to authorized viewers.
+
+## Demo walkthrough
+
+The [QA snapshot](docs/qa-report.md) records the completed fictional demo on 31 December 2026. Use the following walkthrough without changing those records.
+
+1. Open **AssetCare → Opportunities → ABC Textiles - Equipment Purchase**. The delivered sale contains two AC-100 compressors and one IP-200 pump for **USD 215,000**.
+2. Open **Assets**. Three registered units have active warranties from 30 December 2026 through 29 December 2027. Compare each serial with its originating sales line.
+3. Open **Cases** and compare the two closed repairs. Both assignments met their deadlines. Each Case has one open customer follow-up Task.
+
+| Case | Authorization | Parts cost | Customer charge |
+| --- | --- | ---: | ---: |
+| 00001053 · AC-100-0001 | Covered | $9,250 | $0 |
+| 00001054 · IP-200-0001 | Approved uncovered repair | $1,200 | $1,200 |
+
+4. Check **Products** for 9 motors, 24 filters and 14 valves. Each balance reflects one consumed unit.
+5. Refresh **Dashboards → AssetCare Dashboards → AssetCare Operations**. The snapshot showed 47 units, zero open assignments, $10,450 in parts costs and $1,200 in charges. Open **AssetCare Reports** for the supporting rows.
+
+## Screenshots
+
+### AssetCare Operations
+
+![Operations dashboard showing delivered sales, repair finances, warranties, Cases, stock and workload](docs/screenshots/operations-dashboard.png)
+
+The dashboard separates $10,450 in parts costs from $1,200 in authorized customer charges. It also shows three active warranties, two closed Cases and zero open assignments.
+
+### From sale to registered equipment
+
+![Closed Won opportunity with two compressor units, one pump and a delivery follow-up Task](docs/screenshots/delivered-opportunity.png)
+
+ABC Textiles purchased two compressors and one pump for $215,000. The activity timeline shows the completed delivery and warranty follow-up.
+
+![Registered compressor with serial number, sales line and active warranty dates](docs/screenshots/registered-asset-with-active-warranty.png)
+
+Compressor AC-100-0001 links back to its Opportunity and sales line. Its warranty was active at capture, with an exclusive expiry date of 30 December 2027.
+
+### Completed repair
+
+![Industrial pump Case showing assignment deadline, technician, repair notes and both cost fields](docs/screenshots/completed-case-with-repair-costs.png)
+
+Case 00001054 records the pressure valve replacement and successful operational checks. The $1,200 parts cost and $1,200 approved charge appear separately under **Repair Costs**.
+
+### Technician directory and access
+
+![Technicians list showing five fictional service technicians](docs/screenshots/technician-directory.png)
+
+The directory lists five technician records. Coordinators use their specialization, availability and capacity when assigning repairs.
+
+![Salesforce Setup showing four AssetCare permission set groups with Updated status](docs/screenshots/permission-set-groups.png)
+
+Salesforce Setup shows all four AssetCare groups in **Updated** status. Assignments are managed separately for each operator.
+
+## Deployment
+
+Use the configured free Developer Edition org and a Salesforce CLI session authorized for `AssetCareDev`. From the repository root, confirm the branch is `develop` and compare the returned org identity with the intended org before any write.
+
+```powershell
+git branch --show-current
+sf --version
+sf data query --query "SELECT Id, OrganizationType, IsSandbox FROM Organization" --target-org AssetCareDev
+```
+
+The full dry run validated the configured org. A clean org may require additional setup for the Standard Price Book, layouts, record types, scheduled Flow and dynamic dashboard. Review target metadata before deploying. Run this dry run before a future authorized release.
+
+```powershell
+sf project deploy start --source-dir force-app --api-version 68.0 --test-level RunLocalTests --dry-run --wait 5 --target-org AssetCareDev
+```
+
+After successful validation and deployment approval, run the same command without `--dry-run`. Verify the permission groups show **Updated** and the scheduled Flow is active.
+
+### Administrator field visibility
+
+The Equipment Service layout includes both repair cost fields. Configure administrator visibility manually because the project’s Admin profile metadata omits these grants.
+
+1. In **Setup → Object Manager → Case → Fields & Relationships**, open **Total Parts Cost** (`Total_Parts_Cost__c`) and select **Set Field-Level Security**.
+2. For **System Administrator**, enable **Visible** and **Read-Only**, then save. Repeat for **Customer Charge** (`Customer_Charge__c`), which is a read-only formula.
+3. Open an Equipment Service Case and check **Details → Repair Costs**. If the section is missing, verify the **Equipment Service Layout** assignment for that profile and record type. The Apex guard protects the stored total even when an administrator can edit read-only fields.
+
+### Seed a fresh demo
+
+Use these steps only for a fresh, configured USD demo with administrator access. The sales seed stops on a closed Opportunity. The catalogue seed preserves existing stock but restores sample prices. The technician script upserts by code.
 
 ```powershell
 sf apex run --file scripts/apex/catalogueCurrency.apex --target-org AssetCareDev
 sf apex run --file scripts/apex/seedCatalogue.apex --target-org AssetCareDev
-sf apex run --file scripts/apex/verifyCatalogue.apex --target-org AssetCareDev
-```
-
-The verification script checks defaults, valid products and validation errors, then rolls back its test records.
-
-## Customer acquisition and sales
-
-After seeding the catalogue, run the sales demo as System Administrator. The seed converts a fictional Lead once and checks the existing records on repeat runs. It preserves the stage and stops if the sale has closed. The verification script rolls back all test writes.
-
-```powershell
+./scripts/seedTechnicians.ps1
 sf apex run --file scripts/apex/seedSales.apex --target-org AssetCareDev
-sf apex run --file scripts/apex/verifySales.apex --target-org AssetCareDev
 ```
 
-Open AssetCare → Opportunities → ABC Textiles - Equipment Purchase → Related → Products. Check the Standard Price Book, two AC-100 units and one IP-200 unit, totaling USD 215,000. The demo is now Closed Won and Delivered. The sales seed stops on closed sales. Use a separate open sale for further delivery tests.
+Set Product Family for AC-100, IP-200 and PG-500 to **Air Compressors**, **Industrial Pumps** and **Power Generators** respectively. Set reorder levels for SP-001, SP-002 and SP-003 to 3, 5 and 3.
 
-## Delivery and Asset data
+The seed leaves the sale open. On disposable records, close it as won and use **Confirm Delivery** with a unique serial per unit. Use **Register Complaint** on an Asset. On the Case, use **Manage Repair Authorization**, **Assign Technician**, **Manage Repair Progress** and **Record Spare Parts Usage** while in repair. Complete the repair with notes. The desktop API listed the Case actions in the feed composer.
 
-The Opportunity Delivery section shows status and date. Delivered requires Closed Won and a delivery date. The Asset layout shows the originating opportunity and sales line, serial key and warranty coverage. Delivery fields and the serial key are read-only on these layouts.
+## Verified release results
 
-Warranty coverage starts on delivery and expires on the end date. Missing either date displays Not Registered.
+| Check | Phase 8 result |
+| --- | --- |
+| Full metadata dry run | 164 components validated, zero errors |
+| Apex | 38/38 passed in serial validation. Salesforce reported 91% org-wide coverage. All six triggers reached 100%. |
+| LWC Jest | 26/26 passed across three suites. Line coverage was 96.63%. |
 
-Assign **AssetCare Sales Operator** through Permission Set Groups. It includes AssetCare Delivery and the necessary sales and Asset permissions. See [operator access](docs/architecture.md#phase-6--operator-access).
-
-In desktop Lightning Experience, open an Opportunity and select **Confirm Delivery** from the action menu. The action requires the Opportunity Layout. If a custom record page uses Dynamic Actions, add Confirm Delivery to its highlights panel. The Salesforce mobile app does not support this LWC action.
-
-Phase 2.4 is complete. ABC Textiles received three units on 30 December 2026. The post-delivery Flow creates a customer follow-up task for the Opportunity owner when the sale transitions to Delivered. The demo task is complete. Check the three registered units under **Assets**. Confirm Delivery on the demo should show the existing delivery and block a repeat.
-
-For a separate Closed Won sale, enter one serial per unit. Confirmation registers all units and locks the delivered sale. V1 allows up to 200 units.
-
-Apex callers use `AssetDeliveryService.confirm(request)` with an `AssetDeliveryRequest` containing `opportunityId`, `deliveryDate` and `lines`. Each `AssetDeliveryLine` contains `lineId` and `serialNumbers`. The result includes the sale ID, date and created Asset IDs.
+**Run Apex classes serially.** The initial parallel run failed three methods when fixtures competed for the Standard Price Book lock. All affected classes passed individually. Keep the fixture activation because isolated tests require it.
 
 ```powershell
-sf apex run test --tests AssetDeliveryServiceTest --tests AssetDeliveryGuardTest --tests AssetDeliveryControllerTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
-npm run test:unit -- --runInBand
+$classes = Get-ChildItem force-app/main/default/classes -Filter '*Test.cls'
+foreach ($class in $classes) {
+    sf apex run test --synchronous --tests $class.BaseName --code-coverage --result-format human --target-org AssetCareDev
+    if ($LASTEXITCODE -ne 0) { throw "Failed: $($class.BaseName)" }
+}
+npm install --ignore-scripts
+npm run test:unit:coverage -- --runInBand
 ```
 
-## Equipment Service Cases
+## Known limitations and rollout checks
 
-In AssetCare, open **Cases → New**. System Administrators use the Equipment Service record type by default. Select the customer, its contact and one of its Assets. Reported On defaults to today and cannot be in the future. Fault Category defaults to Unknown. Warranty Eligibility starts at Pending Review and both warranty fields are read-only on the layout.
+V1 supports one warehouse, full deliveries of up to 200 units and up to 200 consumption lines per request. It excludes renewals, partial deliveries, reassignment, returns, usage corrections and reopening completed repairs. It uses desktop Lightning actions and requires no Field Service, Work Orders, paid add-ons, billing or external integrations.
 
-To check the layout without saving, use ABC Textiles Pvt. Ltd., Riya Mehta and AC-100-0001, then cancel. The System Administrator profile has Edit Read Only Fields, so the warranty fields can appear editable for administrators. No demo Case is required.
+Before operator rollout, verify role-specific Lightning pages and related-list refresh, observe the first scheduled SLA escalation, test competing transactions and measure governor headroom. Verify fallback queue routing and dashboard visibility for restricted viewers. See the [manual checklist](docs/qa-report.md#manual-verification-before-rollout).
 
-## Register a complaint
-
-Use **AssetCare → Assets → AC-100-0001 → Register Complaint** in the action menu. The Flow shows Air Compressor AC-100, ABC Textiles Pvt. Ltd., the serial and warranty details. Choose Riya Mehta from the customer contacts. Enter a subject and description, select a priority and origin, and review the defaults of today and Unknown. The Flow rejects future report dates.
-
-For a test without permanent records, use **Setup → Flows → Register Equipment Complaint → Debug**. Enable rollback and supply the Asset ID from the record URL as `recordId`. Enter **Compressor will not start** and **Unit fails to start after installation**, choose Medium, Phone and Manufacturing Defect, and set Reported On to 30 December 2026. Select **Register Complaint**. Check the Case number, customer, Asset and Covered result, then finish the interview. A normal action submission saves a real Case.
-
-Service users need Run Flows, access to this Flow if restricted, the Equipment Service record type, and the Asset layout or a record page with the action. Grant read access to the Asset, Product, Account and Contact records and fields used by the Flow. Grant Case create and read access, writable intake fields and read access to Case Number and Warranty Eligibility. See [security boundaries](docs/architecture.md).
-
-## Verify warranty eligibility
-
-Open **Setup → Flows → Case - Warranty Eligibility → Debug**. Use a Case creation simulation with rollback enabled. Select Equipment Service, ABC Textiles Pvt. Ltd., Riya Mehta and Asset AC-100-0001. Set Reported On to 30 December 2026, the warranty start, and choose Manufacturing Defect. Check the final record values for Covered and the manufacturing defect reason. Repeat with Misuse for Not Covered and Unknown for Pending Review. The Case status stays unchanged.
-
-For an expiry check, use an isolated Asset whose warranty has already expired. A report on the expiry date is outside coverage. The demo expiry is still in the future and Case intake rejects future dates.
-
-## Repair authorization and assignment SLA
-
-Assign **AssetCare Repair Authorization** to authorized operators with Run Flows, Equipment Service record type access and Case edit access. Open **Cases → Manage Repair Authorization**. Confirm covered repairs directly. For uncovered repairs, submit a positive estimate and reopen the action to record the customer decision, date, method and notes. Pending Review requires investigation. The action sends no messages.
-
-Check **Details → Assignment SLA** on Cases 00001053 and 00001054. The demo backfill used the current time, not historical readiness. High and Medium deadlines are 24 and 48 hours later. Low priority allows 72 hours. After the first 9 AM Pacific run at or beyond the deadline, check **Related → Activities** for one high-priority **Overdue technician assignment** task and confirm the escalation timestamp. The Case stays Ready for Assignment.
-
-## Technicians
-
-Open **AssetCare → Technicians → All** to view five fictional records. To restore the sample values on develop, run `./scripts/seedTechnicians.ps1` from the repository root. It upserts by technician code in AssetCareDev and resets the sample availability and capacities.
-
-AC-100, IP-200 and PG-500 use Air Compressors, Industrial Pumps and Power Generators respectively. The Equipment Service layout includes Technician Assignment.
-
-Assign **AssetCare Technician Assignment** to authorized operators. They also need Case record and status edit access, visibility of the technicians, and read access to the Asset and product family. Apex callers use `TechnicianAssignmentService.eligible(caseId)`, `recommend(caseId)` and `confirm(caseId, technicianId)`. A recommendation returns null when no candidate qualifies. Confirmation records the technician and time and moves the Case to Assigned. V1 excludes reassignment and unassignment.
-
-On a separate authorized test Case, use **Assign Technician** in the Case highlights panel. Check the specialization, recommendation and workload bars. Select **Confirm Assignment** and verify the refreshed status and technician. V1 assignments are final.
-
-```powershell
-sf apex run test --tests TechnicianAssignmentServiceTest --tests TechnicianAssignmentControllerTest --code-coverage --result-format human --wait 5 --target-org AssetCareDev
-npm run test:unit -- --runInBand technicianAssignment
-```
-
-## Repair execution
-
-Assign **AssetCare Repair Management** to operators with Run Flows, Equipment Service access and edit rights to the Case and its status. In the Case highlights panel, choose **Manage Repair Progress**. Both demo Cases are Assigned. Close the action without starting work to preserve them.
-
-On a separate assigned test Case, select **Start Repair**, then reopen the action and save notes. Confirm the start time stays fixed. Reopen it again and choose **Complete repair and close the Case**. Describe the work and result in at least 10 trimmed characters. Check **Details → Repair Execution** for both timestamps and **Related → Activities** for one Customer repair follow-up task assigned to the owner. Closure releases capacity and is final.
-
-## Spare parts
-
-Assign **AssetCare Spare Part Consumption** to operators with Case edit access and catalogue and price book read access. Use `SparePartConsumptionService.preview(caseId)` for available parts and `consume(caseId, requestId, lines)` to post up to 200 SparePartLine inputs. Each line supplies productId and quantity. Reuse the same request ID on retry. The service returns usage IDs. Check **Related → Spare Part Usages** on the Case. V1 excludes corrections and returns.
-
-## Record spare parts usage
-
-Assign AssetCare Spare Part Consumption to the operator. Open an assigned Equipment Service Case in In Repair on desktop and select **Record Spare Parts Usage** in the highlights panel. Search SP-002 and enter 2, then search SP-003 and enter 1. Check the $2,700.00 total and cancel on demo Cases. On a disposable repair, confirm once and check the usage related list and stock reductions. After a lost response, check usage or choose **Retry Same Request**.
-
-## Reports and dashboards
-
-Open **Dashboards → AssetCare Dashboards → AssetCare Operations** and select Refresh. The dashboard runs as the logged-in viewer. Open **Reports → AssetCare Reports** for details. Customer charges are authorized amounts and exclude payment tracking. See [report scope and folder sharing](docs/architecture.md#phase-7--operations-reporting).
-
-## Business workflow
-
-Product catalogue → Lead → Account, Contact and Opportunity → Closed Won → Full delivery confirmation → One Asset per equipment unit → Warranty activation → Case → Warranty verification → Customer estimate approval when out of warranty → Technician assignment → Repair and spare parts consumption → Service closure → Analytics
-
-V1 uses globally unique serials, one warranty period per Asset and one Case for each complaint and repair. Technician records require no additional user licenses. Product2 covers equipment and spare parts. Usage entries deduct stock from a single warehouse once per event.
-
-V1 excludes partial deliveries, warranty renewals, Work Orders, Field Service, payments, billing, paid add-ons and external integrations.
-
-## Stack and setup
-
-Use free Salesforce Developer Edition, Salesforce CLI and DX, VS Code with Salesforce extensions, and GitHub. The DX project uses `force-app` and source API version 62.0. Planned tools include Flow, validation rules, reports and dashboards, with Apex or Lightning Web Components (LWC) where justified.
-
-1. Open the repository in VS Code and check that `git branch --show-current` returns `develop`.
-2. Check the CLI with `sf --version`. Documentation work requires no org connection.
-3. Before future org work, verify the existing `AssetCareDev` alias against the intended Developer Edition org. Use `--target-org AssetCareDev` explicitly on every org operation. Keep authentication files and credentials private.
-
-## Project documentation
-
-- [Development rules](AGENTS.md)
-- [Requirements](docs/requirements.md)
-- [Architecture](docs/architecture.md)
-- [V1 data model](docs/data-model.md)
-- [Roadmap and acceptance criteria](docs/roadmap.md)
+[Requirements](docs/requirements.md) · [Architecture notes](docs/architecture.md) · [Field reference](docs/data-model.md) · [Roadmap](docs/roadmap.md) · [Development rules](AGENTS.md)
