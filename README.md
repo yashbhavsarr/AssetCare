@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 5.4 adds read-only Repair Costs to Equipment Service Cases. The three existing usage lines were backfilled across two repairs. Customer charges follow authorization independently of parts costs.
+**Status** · AssetCareDev uses single-currency USD. Phase 5.5 adds low-stock alerts. Demo reorder levels are 3 motors, 5 filters and 3 valves. Run the rollback checks with `sf apex run --file scripts/apex/verifyLowStock.apex --target-org AssetCareDev` as the assigned consumption operator.
 
 ## Product catalogue
 

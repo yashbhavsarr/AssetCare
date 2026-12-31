@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <decisions>
+        <name>Check_Open_Task</name>
+        <label>Already awaiting replenishment?</label>
+        <locationX>400</locationX><locationY>360</locationY>
+        <defaultConnectorLabel>Already open</defaultConnectorLabel>
+        <rules>
+            <name>Needs_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Find_Open_Task.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Find_Permission</targetReference></connector>
+            <label>No open task</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <name>Recipient</name>
+        <dataType>String</dataType>
+        <expression>BLANKVALUE({!Active_Operator.Id}, {!Inventory_Queue.Id})</expression>
+    </formulas>
+    <interviewLabel>Product - Low Stock Alert {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Product - Low Stock Alert</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Task</name>
+        <label>Request replenishment</label>
+        <locationX>400</locationX><locationY>960</locationY>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value><elementReference>Recipient</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value><stringValue>Replenish spare part</stringValue></value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value><stringValue>Not Started</stringValue></value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value><stringValue>High</stringValue></value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+    <recordLookups>
+        <name>Find_Open_Task</name>
+        <label>Find Open Task</label>
+        <locationX>400</locationX><locationY>240</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Check_Open_Task</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Replenish spare part</stringValue></value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value><booleanValue>false</booleanValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Find_Permission</name>
+        <label>Find Permission</label>
+        <locationX>400</locationX><locationY>480</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Find_Operator</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>AssetCare_Spare_Part_Consumption</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PermissionSet</object>
+        
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Find_Operator</name>
+        <label>Find Operator</label>
+        <locationX>400</locationX><locationY>600</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Active_Operator</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PermissionSetId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>Find_Permission.Id</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PermissionSetAssignment</object>
+        <sortField>AssigneeId</sortField><sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Active_Operator</name>
+        <label>Active Operator</label>
+        <locationX>400</locationX><locationY>720</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Inventory_Queue</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>Find_Operator.AssigneeId</elementReference></value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value><booleanValue>true</booleanValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Inventory_Queue</name>
+        <label>Inventory Queue</label>
+        <locationX>400</locationX><locationY>840</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Create_Task</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>AssetCare_Inventory</stringValue></value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Queue</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>400</locationX><locationY>120</locationY>
+        <connector><targetReference>Find_Open_Task</targetReference></connector>
+        <filterFormula>AND(
+    {!$Record.IsActive},
+    ISPICKVAL({!$Record.Item_Type__c}, "Spare Part"),
+    {!$Record.Stock_Quantity__c} &lt;= {!$Record.Reorder_Level__c},
+    NOT(ISNEW()),
+    ISCHANGED({!$Record.Stock_Quantity__c}),
+    PRIORVALUE({!$Record.Stock_Quantity__c}) &gt; PRIORVALUE({!$Record.Reorder_Level__c})
+)</filterFormula>
+        <object>Product2</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

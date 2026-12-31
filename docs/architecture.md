@@ -121,6 +121,10 @@ The Case screen action supports multi-part selection and explicit confirmation i
 
 The Case lookup precludes a native roll-up. The consumption service uses its existing lock and savepoint to sum immutable usage across owners and write the protected total in system mode. The existing Case trigger checks the exact authorized value. The charge formula uses repair authorization independently of parts costs.
 
+## Phase 5.5 · Replenishment
+
+Product_Low_Stock_Alert runs after a stock reduction crosses the threshold on an active spare part. It checks for an open Replenish spare part Task linked by WhatId. The first consumption permission assignment by assignee ID receives the Task if active. Otherwise the AssetCare Inventory queue receives it. Configure queue members in Setup. Replenish above the threshold and close the Task to allow another alert.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.

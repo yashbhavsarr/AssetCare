@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Valid_Reorder_Level</fullName>
+    <active>true</active>
+    <description>Require a non-negative whole-unit threshold for spare parts.</description>
+    <errorConditionFormula>OR(Reorder_Level__c &lt; 0, AND(ISPICKVAL(Item_Type__c, "Spare Part"), ISBLANK(Reorder_Level__c)))</errorConditionFormula>
+    <errorDisplayField>Reorder_Level__c</errorDisplayField>
+    <errorMessage>Enter a whole reorder level of zero or greater.</errorMessage>
+</ValidationRule>
