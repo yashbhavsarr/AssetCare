@@ -118,7 +118,7 @@ public with sharing class SparePartConsumptionService {
         }
         for (Schema.SObjectField field : new List<Schema.SObjectField>{
             Spare_Part_Usage__c.Request_Id__c, Spare_Part_Usage__c.Consumption_Key__c,
-            Spare_Part_Usage__c.Unit_Price__c, Product2.Stock_Quantity__c
+            Spare_Part_Usage__c.Unit_Price__c, Product2.Stock_Quantity__c, Case.Total_Parts_Cost__c
         }) {
             if (!field.getDescribe().isAccessible()) {
                 throw new ConsumptionException('Check read access to inventory and usage fields.');
@@ -155,6 +155,48 @@ public with sharing class SparePartConsumptionService {
         }
     }
 
+    private static Case expectedCost;
+
+    public static void guardCosts(List<Case> tickets, Map<Id, Case> previous) {
+        for (Case ticket : tickets) {
+            Decimal total = ticket.Total_Parts_Cost__c;
+            if (previous == null ? total == null || total == 0 : total == previous.get(ticket.Id).Total_Parts_Cost__c) {
+                continue;
+            }
+            if (expectedCost != null && expectedCost.Id == ticket.Id && expectedCost.Total_Parts_Cost__c == total) {
+                expectedCost = null;
+            } else {
+                ticket.addError('Total Parts Cost is calculated from posted spare parts usage.');
+            }
+        }
+    }
+
+    // Include every posted line, even when the caller cannot see another operator's usage.
+    private without sharing class UsageTotals {
+        Decimal sumForCase(Id caseId) {
+            AggregateResult result = [
+                SELECT SUM(Line_Total__c) amount FROM Spare_Part_Usage__c WHERE Case__c = :caseId
+            ];
+            Decimal amount = (Decimal)result.get('amount');
+            return amount == null ? 0 : amount;
+        }
+    }
+
+    public static void backfillRepairCost(Id caseId) {
+        checkCase(caseId, true);
+        writeCost(caseId);
+    }
+
+    private static void writeCost(Id caseId) {
+        Decimal amount = new UsageTotals().sumForCase(caseId);
+        expectedCost = new Case(Id=caseId, Total_Parts_Cost__c=amount);
+        try {
+            update as system expectedCost;
+        } finally {
+            expectedCost = null;
+        }
+    }
+
     @TestVisible
     private static List<Id> post(List<Spare_Part_Usage__c> usage, List<Product2> balances) {
         Savepoint beforePost = Database.setSavepoint();
@@ -164,6 +206,7 @@ public with sharing class SparePartConsumptionService {
             }
             // Usage inputs were checked above. Price, keys and stock are controlled system writes.
             insert as system usage;
+            writeCost(usage[0].Case__c);
             update as system balances;
             List<Id> ids = new List<Id>();
             for (Spare_Part_Usage__c line : usage) {

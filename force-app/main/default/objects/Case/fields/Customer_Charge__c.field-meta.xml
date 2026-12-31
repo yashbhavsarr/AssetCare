@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Charge__c</fullName>
+    <formula>IF(
+    RecordType.DeveloperName = "Equipment_Service",
+    IF(
+        AND(ISPICKVAL(Warranty_Eligibility__c, "Covered"),
+            ISPICKVAL(Customer_Approval_Status__c, "Not Required")),
+        0,
+        IF(
+            AND(ISPICKVAL(Warranty_Eligibility__c, "Not Covered"),
+                ISPICKVAL(Customer_Approval_Status__c, "Approved"),
+                Repair_Estimate__c &gt; 0),
+            Repair_Estimate__c,
+            NULL
+        )
+    ),
+    NULL
+)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <label>Customer Charge</label>
+    <precision>12</precision>
+    <scale>2</scale>
+    <type>Currency</type>
+</CustomField>

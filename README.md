@@ -2,7 +2,7 @@
 
 Vertex Industrial Solutions, a fictional industrial equipment manufacturer, needs to trace each delivered unit from its sale through warranty coverage and repair. The planned system will help service staff verify coverage, assign technicians, record spare parts and report on service outcomes.
 
-**Status** · AssetCareDev uses single-currency USD. Phase 5.3 adds the Record Spare Parts Usage action.
+**Status** · AssetCareDev uses single-currency USD. Phase 5.4 adds read-only Repair Costs to Equipment Service Cases. The three existing usage lines were backfilled across two repairs. Customer charges follow authorization independently of parts costs.
 
 ## Product catalogue
 

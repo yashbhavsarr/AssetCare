@@ -165,11 +165,37 @@ public with sharing class SparePartConsumptionServiceTest {
     }
 
     @IsTest
+    static void totalsAcrossRequestsAndProtectsCharges() {
+        System.runAs(consumer()) {
+            Id covered = ticket('Covered');
+            Id approved = ticket('Approved');
+            Id filter = product('FILTER');
+            Id valve = product('VALVE');
+            Test.startTest();
+            SparePartConsumptionService.consume(covered, 'first', new List<SparePartLine>{line(filter, 2)});
+            SparePartConsumptionService.consume(covered, 'second', new List<SparePartLine>{line(valve, 1)});
+            SparePartConsumptionService.consume(approved, 'third', new List<SparePartLine>{line(filter, 1)});
+            Test.stopTest();
+            Case repair = [SELECT Total_Parts_Cost__c, Customer_Charge__c FROM Case WHERE Id=:covered];
+            Assert.areEqual(30.25, repair.Total_Parts_Cost__c);
+            Assert.areEqual(0, repair.Customer_Charge__c);
+            repair = [SELECT Total_Parts_Cost__c, Customer_Charge__c FROM Case WHERE Id=:approved];
+            Assert.areEqual(7.25, repair.Total_Parts_Cost__c);
+            Assert.areEqual(100, repair.Customer_Charge__c);
+            Assert.isNull([SELECT Customer_Charge__c FROM Case WHERE Subject='New'].Customer_Charge__c);
+            Database.SaveResult forged = Database.update(new Case(Id=covered, Total_Parts_Cost__c=1), false);
+            Assert.isFalse(forged.isSuccess());
+            Assert.isTrue(forged.getErrors()[0].getMessage().contains('Total Parts Cost'));
+        }
+    }
+
+    @IsTest
     static void rollsBackUsageWhenBalanceUpdateFails() {
         System.runAs(consumer()) {
             Id filter = product('FILTER');
             Id valve = product('VALVE');
-            Spare_Part_Usage__c usage = new Spare_Part_Usage__c(Case__c=ticket('Covered'), Product__c=filter,
+            Id target = ticket('Covered');
+            Spare_Part_Usage__c usage = new Spare_Part_Usage__c(Case__c=target, Product__c=filter,
                 Quantity__c=1, Unit_Price__c=7.25, Request_Id__c='ROLLBACK', Consumption_Key__c='ROLLBACK:1');
             try {
                 SparePartConsumptionService.post(new List<Spare_Part_Usage__c>{usage},
@@ -178,6 +204,7 @@ public with sharing class SparePartConsumptionServiceTest {
                 Assert.fail('Negative stock should roll back the transaction.');
             } catch (SparePartConsumptionService.ConsumptionException ex) {
                 Assert.isTrue(ex.getMessage().contains('rolled back'));
+                Assert.areEqual(0, [SELECT Total_Parts_Cost__c FROM Case WHERE Id=:target].Total_Parts_Cost__c);
             }
             Assert.areEqual(0, [SELECT COUNT() FROM Spare_Part_Usage__c]);
             Assert.areEqual(10, [SELECT Stock_Quantity__c FROM Product2 WHERE Id=:filter].Stock_Quantity__c);

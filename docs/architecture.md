@@ -117,6 +117,10 @@ The service locks the repair Case and products, combines repeated product lines 
 
 The Case screen action supports multi-part selection and explicit confirmation in one transaction. The controller delegates authorization, pricing and stock checks to the existing Apex service. The LWC retains the exact request in browser session storage per user and Case until a definitive response. A retry uses the same ID. Success notifies Lightning Data Service and dispatches RefreshView for the related list.
 
+## Phase 5.4 · Repair costs
+
+The Case lookup precludes a native roll-up. The consumption service uses its existing lock and savepoint to sum immutable usage across owners and write the protected total in system mode. The existing Case trigger checks the exact authorized value. The charge formula uses repair authorization independently of parts costs.
+
 ## Implementation decisions
 
 Use Lightning pages, standard conversion and native reporting. Screen flows guide delivery, coverage review and estimate approval. Validation rules enforce local field constraints. Use record-triggered Flow for simple lifecycle changes with explicit entry conditions.
